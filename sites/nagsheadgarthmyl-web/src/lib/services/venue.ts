@@ -170,7 +170,6 @@ export async function getGalleryImages(limit?: number, offset?: number): Promise
     images: Array<{
       id: string
       imageUrl: string
-      cloudinaryPublicId: string
       caption: string
       sortOrder: number
     }>

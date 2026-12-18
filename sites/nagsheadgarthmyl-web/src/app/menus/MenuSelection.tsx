@@ -6,7 +6,6 @@ import Lightbox from 'yet-another-react-lightbox'
 import Zoom from 'yet-another-react-lightbox/plugins/zoom'
 import 'yet-another-react-lightbox/styles.css'
 import { Menu } from '@/types'
-import { cloudinaryLoader, optimisedUrl } from '@/lib/cloudinary'
 
 interface MenuSelectionProps {
   menus: Menu[]
@@ -38,7 +37,6 @@ function MenuCard({
               src={thumbnailUrl}
               alt={menu.name}
               fill
-              loader={thumbnailUrl.includes('cloudinary') ? cloudinaryLoader : undefined}
               className="object-cover"
               sizes="96px"
             />
@@ -103,11 +101,11 @@ export function MenuSelection({ menus }: MenuSelectionProps) {
     // Build slides from images array, fall back to legacy imageUrl
     const slides = menu.images && menu.images.length > 0
       ? menu.images.map((img, i) => ({
-          src: optimisedUrl(img.imageUrl, 1600),
+          src: img.imageUrl,
           alt: `${menu.name} - Page ${i + 1}`,
         }))
       : menu.imageUrl
-        ? [{ src: optimisedUrl(menu.imageUrl, 1600), alt: menu.name }]
+        ? [{ src: menu.imageUrl, alt: menu.name }]
         : []
 
     if (slides.length > 0) {

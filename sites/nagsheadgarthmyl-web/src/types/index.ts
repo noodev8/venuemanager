@@ -93,7 +93,6 @@ export interface SpecialClosure {
 export interface MenuImage {
   id: string
   imageUrl: string
-  cloudinaryPublicId: string
   sortOrder: number
 }
 

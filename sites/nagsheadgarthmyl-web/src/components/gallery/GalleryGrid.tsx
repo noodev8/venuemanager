@@ -7,7 +7,6 @@ import Captions from 'yet-another-react-lightbox/plugins/captions'
 import 'yet-another-react-lightbox/styles.css'
 import 'yet-another-react-lightbox/plugins/captions.css'
 import { GalleryImage, GalleryResponse } from '@/types'
-import { cloudinaryLoader, optimisedUrl } from '@/lib/cloudinary'
 
 interface GalleryGridProps {
   initialImages: GalleryImage[]
@@ -32,7 +31,6 @@ function GalleryThumbnail({
         src={image.src}
         alt={image.alt}
         fill
-        loader={image.src.includes('cloudinary') ? cloudinaryLoader : undefined}
         className="object-cover transition-transform duration-300 group-hover:scale-105"
         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
       />
@@ -137,7 +135,7 @@ export function GalleryGrid({ initialImages, totalCount, batchSize }: GalleryGri
         index={lightboxIndex}
         plugins={[Captions]}
         slides={images.map((image) => ({
-          src: optimisedUrl(image.src, 1600),
+          src: image.src,
           alt: image.alt,
           title: image.caption,
         }))}
