@@ -1,6 +1,6 @@
 # Deployment Checklist
 
-## nagsheadgarthmyl-web (Frontend Website)
+## Venue website (e.g. nagsheadgarthmyl-web, now in its own repo under D:\projects\websites)
 
 ### Before Deployment
 

@@ -5,30 +5,22 @@ Website platform for local businesses — pubs, cafes, salons, trades, and more.
 ## Structure
 
 ```
-onlinefrontdoor/
-├── sites/                       # Legacy: websites not yet moved out
-│   └── nagsheadgarthmyl-web/    # The Nags Head Inn (Next.js)
-├── pubweb-server/               # API server (Express.js)
-├── pubweb-web/                  # Admin UI — Venue Manager (Next.js)
+pubweb/                          # The platform only
+├── pubweb-server/               # API server (Express.js), deployed to the VPS
+├── pubweb-web/                  # Admin UI — Venue Manager (Next.js), on Vercel
 └── docs/                        # Shared documentation
 ```
 
 Each website is its own project and repo under `D:\projects\websites\<name>\`,
 with the site in `<name>-web/` (Vercel Root Directory) and room for `docs/`
-or other apps alongside:
+or other apps alongside. Sites talk to the platform only through `API_URL`
+and `VENUE_ID`.
 
+- The Nags Head Inn: `websites/nagsheadgarthmyl` → github.com/noodev8/nagsheadgarthmyl
+  (live at www.nagsheadgarthmyl.co.uk)
 - The Inglenook: `websites/inglenook` → github.com/noodev8/inglenook
 
 ## Projects
-
-### nagsheadgarthmyl-web
-Public website for The Nags Head Inn, Garthmyl. Built with Next.js, TypeScript, and Tailwind CSS.
-
-```bash
-cd nagsheadgarthmyl-web
-npm install
-npm run dev
-```
 
 ### venuemanager-express
 Backend API for the Venue Manager admin tool. Node.js + Express + PostgreSQL.
@@ -44,7 +36,4 @@ Admin interface for venue owners to manage their content (menus, hours, rooms, e
 
 ## Adding a New Venue
 
-1. Copy an existing venue web folder (e.g., `nagsheadgarthmyl-web`)
-2. Rename to `newvenue-web`
-3. Update content and environment variables
-4. Configure Venue Manager with venue data
+Follow `docs/new-site-setup/checklist.md`.

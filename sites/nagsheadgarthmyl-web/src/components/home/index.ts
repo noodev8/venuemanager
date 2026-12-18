@@ -1,1 +1,0 @@
-export { HeroCarousel } from './HeroCarousel'

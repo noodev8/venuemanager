@@ -13,7 +13,9 @@ Generic checklist for setting up a new venue website. Adapt as needed per client
 
 ## 2. Copy the Site
 
-- [ ] Copy an existing site folder into `sites/<new-site-name>-web/`
+- [ ] Create the project folder `D:\projects\websites\<name>\` and copy an existing
+      site's `<name>-web/` into it as `<name>-web/`, plus the root `.gitignore`
+      (one per project, at the root). Own GitHub repo when ready (`noodev8/<name>`).
 - [ ] Run `npm install` in the new folder for a clean dependency setup
 - [ ] Update `src/lib/config.ts` with client-specific values (phone, booking URL etc.)
 - [ ] Remove or add pages/components to match the features decided in step 1
