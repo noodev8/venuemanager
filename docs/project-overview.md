@@ -5,9 +5,9 @@ Website platform for local businesses — pubs, cafes, salons, trades, and more.
 ## Structure
 
 ```
-pubweb/                          # The platform only
-├── pubweb-server/               # API server (Express.js), deployed to the VPS
-├── pubweb-web/                  # Admin UI — Venue Manager (Next.js), on Vercel
+venuemanager/                    # The platform only (was "pubweb" until 2026-12-18)
+├── venuemanager-server/         # API server (Express.js), deployed to the VPS
+├── venuemanager-web/            # Admin UI — Venue Manager (Next.js), on Vercel
 └── docs/                        # Shared documentation
 ```
 

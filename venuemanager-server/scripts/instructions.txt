@@ -1,0 +1,6 @@
+Dry-run - shows orphans without deleting:
+node venuemanager-server/scripts/clean-cloudinary.js
+
+Delete orphans - actually removes them from Cloudinary:
+node venuemanager-server/scripts/clean-cloudinary.js --delete
+

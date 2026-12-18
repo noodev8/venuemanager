@@ -24,7 +24,7 @@ Generic checklist for setting up a new venue website. Adapt as needed per client
 ## 3. Database
 
 - [ ] Insert a new venue record (see SQL below)
-- [ ] Generate a bcrypt password hash from the `pubweb-server` folder:
+- [ ] Generate a bcrypt password hash from the `venuemanager-server` folder:
   ```bash
   node -e "const bcrypt = require('bcrypt'); bcrypt.hash('THE_PASSWORD', 10).then(h => console.log(h))"
   ```
@@ -77,8 +77,8 @@ VALUES (
 
 ## 6. Images
 
-- [ ] Add `remotePatterns` for `https://pubweb.noodev8.com/media/**` to the site's `next.config.ts`
-      (images uploaded through the admin are stored on the pubweb server — see `docs/MEDIA.md`;
+- [ ] Add `remotePatterns` for `https://venuemanager.noodev8.com/media/**` to the site's `next.config.ts`
+      (images uploaded through the admin are stored on the Venue Manager server — see `docs/MEDIA.md`;
       the venue's folder is created automatically on first upload)
 - [ ] Verify image uploads work through the admin tool for the new venue
 

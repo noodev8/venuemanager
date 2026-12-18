@@ -1,6 +1,5 @@
 # Exclude non-web directories when deploying from root
-pubweb-flutter/
-pubweb-server/
+venuemanager-server/
 .claude/
 docs/
 *.mp4

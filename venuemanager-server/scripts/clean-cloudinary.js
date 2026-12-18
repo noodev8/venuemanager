@@ -10,7 +10,7 @@ HOW TO USE
 =======================================================================
 
 1. Make sure you have the cloudinary package installed:
-   cd pubweb-server
+   cd venuemanager-server
    npm install cloudinary
 
 2. Add your Cloudinary credentials to .env (if not already there):

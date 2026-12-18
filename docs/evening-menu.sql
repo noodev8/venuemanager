@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Christmas Evening Menu Seed Data (Nags Head Garthmyl)
 -- =============================================================================
--- Usage: psql -d pubweb -f evening-menu.sql
+-- Usage: psql -d venuemanager -f evening-menu.sql
 -- Venue: Nags Head Garthmyl (venue_id = 1)
 -- =============================================================================
 

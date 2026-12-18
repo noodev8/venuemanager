@@ -20,7 +20,7 @@ Success Response:
   "images": [
     {
       "id": "1",
-      "imageUrl": "https://pubweb.noodev8.com/media/venue-1/gallery/...webp", // or an old Cloudinary URL
+      "imageUrl": "https://venuemanager.noodev8.com/media/venue-1/gallery/...webp", // or an old Cloudinary URL
       "cloudinaryPublicId": "pubweb/gallery/abc123",
       "caption": "Mother's Day Special",
       "sortOrder": 0

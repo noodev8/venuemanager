@@ -47,7 +47,7 @@ NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=pubweb
 ```
 DB_HOST=your-db-host
 DB_PORT=5432
-DB_NAME=pubweb
+DB_NAME=venuemanager
 DB_USER=your-user
 DB_PASSWORD=your-password
 JWT_SECRET=your-secret-key

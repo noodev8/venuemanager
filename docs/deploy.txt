@@ -1,6 +1,6 @@
-cd /apps/pubweb/
+cd /apps/venuemanager/
 git pull
-rsync -av --delete --exclude='.env' --exclude='node_modules' --exclude='.git' --exclude='tests' --exclude='docs' --exclude='.github' /apps/pubweb/pubweb-server/ /apps/production/pubweb-server/
-cd /apps/production/pubweb-server
+rsync -av --delete --exclude='.env' --exclude='node_modules' --exclude='.git' --exclude='tests' --exclude='docs' --exclude='.github' /apps/venuemanager/venuemanager-server/ /apps/production/venuemanager-server/
+cd /apps/production/venuemanager-server
 npm install
-pm2 restart server.js --name pubweb-prod
+pm2 restart venuemanager-prod

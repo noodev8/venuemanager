@@ -10,7 +10,7 @@ and Windows ticks the checklist. This avoids merge conflicts with code pushes.
 ## Status (2026-12-18)
 
 **Done. Cloudinary is no longer used.** Every image of every website comes
-from `/media/`. Both pubweb websites (Inglenook and the Nags Head) are live on
+from `/media/`. Both Venue Manager websites (Inglenook and the Nags Head) are live on
 Vercel from their own repos with their Cloudinary code removed. No database row
 needs Cloudinary. The account can be closed in a few weeks (early January 2027)
 without risk. The API never contacts Cloudinary now: deleting or replacing an
@@ -31,7 +31,7 @@ needs it.
 ## Where files live
 
 ```
-/apps/media/pubweb/                 MEDIA_ROOT
+/apps/media/venuemanager/                 MEDIA_ROOT
 ├── venue-1/                        The Nags Head Inn
 │   ├── gallery/<random-id>.webp
 │   └── menus/<random-id>.webp
@@ -40,22 +40,22 @@ needs it.
 ```
 
 - **Outside the server folder, on purpose.** `deploy.txt` runs `rsync --delete`
-  into `/apps/production/pubweb-server/`: anything stored in there is wiped on
+  into `/apps/production/venuemanager-server/`: anything stored in there is wiped on
   the next deploy.
 - **One folder per venue**, named by venue id (ids never change; names can).
-  Easy to size (`du -sh /apps/media/pubweb/*`), back up, delete or move one client.
+  Easy to size (`du -sh /apps/media/venuemanager/*`), back up, delete or move one client.
 - **File names are random ids**, never the uploaded name: no clashes, nothing
   guessable, safe to cache forever (a replaced image gets a new name).
 - The API creates `venue-<id>/<kind>/` folders itself on first upload.
 
 ## How files are served
 
-nginx serves `MEDIA_ROOT` read-only at `https://pubweb.noodev8.com/media/`
+nginx serves `MEDIA_ROOT` read-only at `https://venuemanager.noodev8.com/media/`
 (existing domain and certificate, no new DNS):
 
 ```nginx
 location /media/ {
-    alias /apps/media/pubweb/;
+    alias /apps/media/venuemanager/;
     autoindex off;
     limit_except GET HEAD { deny all; }
     add_header Cache-Control "public, max-age=31536000, immutable";
@@ -119,11 +119,11 @@ ALTER TABLE public.menu_images    DROP COLUMN storage_path;
 COMMIT;
 ```
 
-## Server settings (pubweb-server `.env` on the VPS)
+## Server settings (venuemanager-server `.env` on the VPS)
 
 ```
-MEDIA_ROOT=/apps/media/pubweb
-MEDIA_BASE_URL=https://pubweb.noodev8.com/media
+MEDIA_ROOT=/apps/media/venuemanager
+MEDIA_BASE_URL=https://venuemanager.noodev8.com/media
 MEDIA_VENUE_LIMIT_MB=100
 ```
 
@@ -158,7 +158,7 @@ During the switch those routes still accept the old Cloudinary fields
 the new admin is live. Removed in the final clean-up.
 
 Sites show images with Next.js `<Image>` and a `remotePatterns` entry for
-`pubweb.noodev8.com/media/**`. Vercel resizes per screen and caches, so the
+`venuemanager.noodev8.com/media/**`. Vercel resizes per screen and caches, so the
 VPS serves each file only occasionally.
 
 ## Keeping space under control
@@ -177,7 +177,7 @@ VPS serves each file only occasionally.
 - No new backup jobs, no dumps, no copies of copies. The media folder joins the
   **existing VPS backup method** with its existing trimming; the VPS side checks
   that method first and reports what was done.
-- Monthly check (VPS side, read-only): `du -sh /apps/media/pubweb/*` and
+- Monthly check (VPS side, read-only): `du -sh /apps/media/venuemanager/*` and
   `df -h /apps`; report any file on disk that no database row points to.
   Nothing is deleted automatically.
 - Vercel: watch Image Optimization usage on the Hobby plan monthly.
@@ -188,7 +188,7 @@ VPS serves each file only occasionally.
    `storage_path`; deployed before the migration, every read would fail.)
 2. **Deploy the API** with `deploy.txt`. Old admin keeps working (old fields
    still accepted).
-3. **Windows pushes the new admin** (pubweb-web deploys from `main` on Vercel).
+3. **Windows pushes the new admin** (venuemanager-web deploys from `main` on Vercel).
    Not before step 2, or uploads would fail.
 4. Test an upload, replace and delete in the admin.
 
@@ -214,10 +214,11 @@ Order: venue 2 (Inglenook) first; venue 1 (Nags Head) after a week of watching.
 - Drop `image_url` / `cloudinary_public_id` columns (backup first).
 - Close the Cloudinary account.
 
-## Why the folder is called `pubweb`
+## Why the folder is called `venuemanager`
 
-These files belong to the pubweb platform: its admin uploads them, its database
-points at them, its API deletes them. A website that doesn't use pubweb keeps
+These files belong to the Venue Manager platform (called pubweb until the rename
+on 2026-12-18, see RENAME.md): its admin uploads them, its database points at
+them, its API deletes them. A website that doesn't use Venue Manager keeps
 its images in its own repo or storage, never here. Other projects can have
 their own folder beside it (`/apps/media/<project>/`).
 
@@ -225,17 +226,17 @@ their own folder beside it (`/apps/media/<project>/`).
 
 - Websites run on Vercel, not the VPS, and are built at publish time (ISR off).
   Visitors get pages and images from Vercel's cache, so a busy site adds little
-  VPS load. The VPS holds only pubweb: API, database, media.
-- Moving pubweb to its own VPS later: copy the API, database and
-  `/apps/media/pubweb/` across, then point `pubweb.noodev8.com` at the new
+  VPS load. The VPS holds only Venue Manager: API, database, media.
+- Moving Venue Manager to its own VPS later: copy the API, database and
+  `/apps/media/venuemanager/` across, then point `venuemanager.noodev8.com` at the new
   machine. Sites need no change (they only know `API_URL`), and stored paths
   stay valid (they are relative; the base comes from `MEDIA_BASE_URL`).
-- If disk becomes the limit: move `/apps/media/pubweb` to a bigger disk or
+- If disk becomes the limit: move `/apps/media/venuemanager` to a bigger disk or
   object storage and change `MEDIA_BASE_URL`.
 
 ## Who does what
 
-- **Windows**: code in `pubweb-server` and `pubweb-web`, and each website's
+- **Windows**: code in `venuemanager-server` and `venuemanager-web`, and each website's
   repo. Pushes to GitHub. Keeps this file up to date.
   Never edits the VPS directly.
 - **VPS**: nginx, folders and permissions, `.env` values, deploying with
@@ -245,10 +246,10 @@ their own folder beside it (`/apps/media/<project>/`).
 ## Websites
 
 Each website has its own folder under `D:\projects\websites\<name>`, its own
-Vercel project and domain, and (when Andreas asks) its own repo. pubweb holds
-only the platform: API, admin, database, media.
+Vercel project and domain, and (when Andreas asks) its own repo. Venue Manager
+holds only the platform: API, admin, database, media.
 
-| Website | Folder | Repo | Uses pubweb |
+| Website | Folder | Repo | Uses Venue Manager |
 |---|---|---|---|
 | The Nags Head Inn (venue 1) | `nagsheadgarthmyl` | `noodev8/nagsheadgarthmyl` | Yes: www.nagsheadgarthmyl.co.uk |
 | The Inglenook (venue 2) | `inglenook` | `noodev8/inglenook` | Yes |
@@ -257,7 +258,7 @@ only the platform: API, admin, database, media.
 Blend is not in the database (venue 5 removed 2026-12-18) and shows its own
 built-in text. Its code still has the old API client and a `res.cloudinary.com`
 `remotePatterns` entry. Neither is used, so Blend is not affected when
-Cloudinary closes. Remove both if Blend stays off pubweb.
+Cloudinary closes. Remove both if Blend stays off Venue Manager.
 
 ## Checklist
 
@@ -265,15 +266,15 @@ Ticked by Windows from what the VPS side reports, with the date.
 
 **Preparation (VPS)**
 - [x] Free space: 102 GB of 116 GB free (2026-12-18)
-- [x] `/apps/media/pubweb/` created, root:root 755 (pm2 runs as root) (2026-12-18)
+- [x] `/apps/media/venuemanager/` created, root:root 755 (pm2 runs as root) (2026-12-18)
 - [x] nginx `/media/` block + `client_max_body_size 12m;`, `nginx -t`, reloaded (2026-12-18)
 - [x] Tested: 200 with immutable cache header; missing file and listing 404; POST 403 (2026-12-18)
 - [x] Production `.env`: `MEDIA_ROOT`, `MEDIA_BASE_URL`, `MEDIA_VENUE_LIMIT_MB=100` (2026-12-18)
-- [x] Backup: nightly `pg_backup.sh` runs `rclone sync /apps/media/pubweb` → Drive
-      `ServerBackups/media-pubweb` (one mirror, not nightly copies). Deleted or
-      replaced files move to `media-pubweb-deleted/<date>/`, purged after 10 days.
+- [x] Backup: nightly `pg_backup.sh` runs `rclone sync /apps/media/venuemanager` → Drive
+      `ServerBackups/media-venuemanager` (one mirror, not nightly copies). Deleted or
+      replaced files move to `media-venuemanager-deleted/<date>/`, purged after 10 days.
       A failure shows FAILED on the bcweb dashboard. Restore:
-      `rclone copy bcgoogle:ServerBackups/media-pubweb /apps/media/pubweb` (2026-12-18)
+      `rclone copy bcgoogle:ServerBackups/media-venuemanager /apps/media/venuemanager` (2026-12-18)
 
 **Code (Windows)**
 - [x] Migration SQL in this file, tested in a rolled-back transaction (2026-12-18)

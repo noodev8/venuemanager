@@ -22,7 +22,7 @@ Success Response:
 {
   "return_code": "SUCCESS",
   "storage_path": "venue-2/gallery/3f9c0a1b2c3d4e5f6a7b8c9d.webp", // string, pass to upload/replace routes
-  "url": "https://pubweb.noodev8.com/media/venue-2/gallery/..."    // string, for showing a preview
+  "url": "https://venuemanager.noodev8.com/media/venue-2/gallery/..."    // string, for showing a preview
 }
 =======================================================================
 Return Codes:

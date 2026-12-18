@@ -1,7 +1,7 @@
 {
-  "name": "pubweb-server",
+  "name": "venuemanager-server",
   "version": "1.0.0",
-  "description": "PubWeb API - Backend for hospitality venue content management",
+  "description": "Venue Manager API - Backend for hospitality venue content management",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

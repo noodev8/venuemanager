@@ -93,8 +93,8 @@ file size reduced from 10MB to 5MB.
 
 **What was done**:
 - Added `formData.append('transformation', 'c_limit,w_2000,h_2000,q_auto')` to:
-  - `pubweb-web/src/components/admin/gallery-slot.tsx` — gallery uploads
-  - `pubweb-web/src/components/admin/image-upload.tsx` — menu image uploads
+  - `venuemanager-web/src/components/admin/gallery-slot.tsx` — gallery uploads
+  - `venuemanager-web/src/components/admin/image-upload.tsx` — menu image uploads
 - Reduced max file size validation from 10MB to 5MB in both components
 - Updated UI text to show "max 5MB"
 
@@ -109,7 +109,7 @@ already used. Failures are logged but don't block the operation — the cleanup 
 can catch any orphans later.
 
 **What was done**:
-- Added `extractPublicId(url)` to shared `pubweb-server/utils/cloudinary.js`
+- Added `extractPublicId(url)` to shared `venuemanager-server/utils/cloudinary.js`
 - `update_menu.js` — before updating, queries current `image_url`/`pdf_url`. If being
   changed or cleared, deletes old asset from Cloudinary
 - `delete_menu.js` — before DB delete, fetches `image_url` and `pdf_url` and deletes
@@ -195,10 +195,10 @@ ALTER TABLE menus ADD COLUMN pdf_cloudinary_public_id VARCHAR(255);
 ```
 
 **Files to update**:
-- `pubweb-web/src/app/admin/menus/[id]/page.tsx` — send public_id on upload
-- `pubweb-server/routes/menus/create_menu.js` — accept and store
-- `pubweb-server/routes/menus/update_menu.js` — accept and store
-- `pubweb-web/src/lib/api.ts` — update Menu interface
+- `venuemanager-web/src/app/admin/menus/[id]/page.tsx` — send public_id on upload
+- `venuemanager-server/routes/menus/create_menu.js` — accept and store
+- `venuemanager-server/routes/menus/update_menu.js` — accept and store
+- `venuemanager-web/src/lib/api.ts` — update Menu interface
 
 This makes Cloudinary deletion reliable without URL parsing, and aligns menus with the
 gallery pattern.
@@ -265,15 +265,15 @@ on new uploads, and full protection against orphan accumulation and abuse.
 
 | File | Purpose |
 |------|---------|
-| `pubweb-server/utils/cloudinary.js` | Cloudinary config, `deleteImage()`, `extractPublicId()` |
-| `pubweb-server/scripts/clean-cloudinary.js` | Orphan detection/cleanup (menus + gallery) |
+| `venuemanager-server/utils/cloudinary.js` | Cloudinary config, `deleteImage()`, `extractPublicId()` |
+| `venuemanager-server/scripts/clean-cloudinary.js` | Orphan detection/cleanup (menus + gallery) |
 | `sites/nagsheadgarthmyl-web/src/lib/cloudinary.ts` | Delivery URL optimisation utility |
-| `pubweb-web/src/components/admin/gallery-slot.tsx` | Gallery upload (5MB limit, 2000px resize) |
-| `pubweb-web/src/components/admin/image-upload.tsx` | Menu image upload (5MB limit, 2000px resize) |
-| `pubweb-web/src/components/admin/pdf-upload.tsx` | Menu PDF upload |
-| `pubweb-server/routes/gallery/delete_image.js` | Gallery delete (has Cloudinary cleanup) |
-| `pubweb-server/routes/gallery/replace_image.js` | Gallery replace (has Cloudinary cleanup) |
-| `pubweb-server/routes/menus/update_menu.js` | Menu update (now has Cloudinary cleanup) |
-| `pubweb-server/routes/menus/delete_menu.js` | Menu delete (now has Cloudinary cleanup) |
+| `venuemanager-web/src/components/admin/gallery-slot.tsx` | Gallery upload (5MB limit, 2000px resize) |
+| `venuemanager-web/src/components/admin/image-upload.tsx` | Menu image upload (5MB limit, 2000px resize) |
+| `venuemanager-web/src/components/admin/pdf-upload.tsx` | Menu PDF upload |
+| `venuemanager-server/routes/gallery/delete_image.js` | Gallery delete (has Cloudinary cleanup) |
+| `venuemanager-server/routes/gallery/replace_image.js` | Gallery replace (has Cloudinary cleanup) |
+| `venuemanager-server/routes/menus/update_menu.js` | Menu update (now has Cloudinary cleanup) |
+| `venuemanager-server/routes/menus/delete_menu.js` | Menu delete (now has Cloudinary cleanup) |
 | `sites/nagsheadgarthmyl-web/src/components/gallery/GalleryGrid.tsx` | Gallery display (optimised URLs) |
 | `sites/nagsheadgarthmyl-web/src/app/menus/MenuSelection.tsx` | Menu display + lightbox (optimised URLs) |
