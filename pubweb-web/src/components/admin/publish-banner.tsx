@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { getPublishStatus, deployVenue } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -13,20 +13,24 @@ export function PublishBanner() {
   const [isDeploying, setIsDeploying] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
-  const fetchStatus = useCallback(async () => {
-    if (!user) return;
-    const res = await getPublishStatus(user.venue_id);
-    if (res.return_code === 'SUCCESS') {
-      setHasUnpublished(
-        (res as unknown as { has_unpublished_changes: boolean }).has_unpublished_changes
-      );
-    }
-    setLoaded(true);
-  }, [user]);
-
+  // Load publish status for the current venue. A late response is ignored if
+  // the banner unmounts or the user changes before it arrives.
   useEffect(() => {
-    fetchStatus();
-  }, [fetchStatus]);
+    if (!user) return;
+    let cancelled = false;
+    getPublishStatus(user.venue_id).then((res) => {
+      if (cancelled) return;
+      if (res.return_code === 'SUCCESS') {
+        setHasUnpublished(
+          (res as unknown as { has_unpublished_changes: boolean }).has_unpublished_changes
+        );
+      }
+      setLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   // Listen for custom event so admin pages can trigger a re-fetch after saving
   useEffect(() => {
