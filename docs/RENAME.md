@@ -51,11 +51,16 @@ already says "Venue Manager".
 
 ## 1. Prepare (no downtime)
 
-- [ ] Andreas: DNS record `venuemanager.noodev8.com` → the VPS (same as `pubweb`).
-- [ ] VPS: nginx answers on both names; certificate for the new name;
-      `nginx -t`; reload. Check the API and `/media/` respond on the new name.
-- [ ] Windows: add `venuemanager.noodev8.com/media/**` to `remotePatterns` in the
-      admin and both site repos, keeping the old entry. Push. Sites unchanged.
+- [x] Andreas: DNS A record `venuemanager.noodev8.com` → 217.154.35.5 (2026-12-18)
+- [x] VPS: new cert `venuemanager.noodev8.com` covering both names (old `pubweb` cert
+      still there, unused). nginx site file (still named `pubweb.noodev8.com`): both
+      names in `server_name`, new cert paths, http→https redirect for both. Backup
+      `/root/pubweb.noodev8.com.nginx.bak-2026-12-18-step1`. Checked on both names:
+      /health 200, media 200 with immutable header, listing/missing 404, POST 403,
+      http→https 301 (2026-12-18)
+- [x] Windows: `venuemanager.noodev8.com/media/**` added to `remotePatterns`, old kept:
+      admin 5489669, Inglenook 8e3d25a, Nags Head cea1e4f. After the Vercel builds:
+      both sites and the admin load; images load via both names (2026-12-18)
 
 ## 2. VPS switch (admin offline a few minutes; sites unaffected)
 
@@ -65,10 +70,12 @@ already says "Venue Manager".
 - [ ] `pg_hba.conf:137` → `host venuemanager venuemanager_user 0.0.0.0/0 md5`;
       `systemctl reload postgresql`. Must happen before the API starts.
 - [ ] Move `/apps/pubweb`, `/apps/production/pubweb-server`, `/apps/media/pubweb`
-      to the new names. Point the clone's git remote at `noodev8/venuemanager`.
+      to the new names. (The clone's git remote changes in step 3, after the GitHub
+      rename; until then `git pull` still uses the old address.)
 - [ ] `.env`: `DB_NAME`, `DB_USER`, `MEDIA_ROOT=/apps/media/venuemanager`,
       `MEDIA_BASE_URL=https://venuemanager.noodev8.com/media`.
-- [ ] nginx: `/media/` alias → `/apps/media/venuemanager/`; reload.
+- [ ] nginx: `/media/` alias → `/apps/media/venuemanager/`; rename the site file
+      to `venuemanager.noodev8.com` (and its sites-enabled link); `nginx -t`; reload.
 - [ ] `pg_backup.sh` (DATABASES, MEDIA_DIR, Drive folders, messages) and
       `db-maint/README.md`; rename the Drive folders. `/root/server-rebuild/README.md`.
 - [ ] `pm2 delete pubweb-prod`, start as `venuemanager-prod`, `pm2 save`,
@@ -83,6 +90,7 @@ already says "Venue Manager".
       Windows `.env`: DB_NAME, DB_USER (Windows connects to production too).
 - [ ] Andreas, Vercel: admin Root Directory → `venuemanager-web`; API address
       variable for the admin and both sites → `https://venuemanager.noodev8.com`.
+- [ ] VPS: clone's git remote → `https://github.com/noodev8/venuemanager.git`; `git pull`.
 - [ ] Windows: push.
 
 ## 4. Publish and check
@@ -96,6 +104,8 @@ already says "Venue Manager".
 ## 5. Remove the old name
 
 - [ ] Remove `pubweb.noodev8.com` from nginx, DNS and every `remotePatterns`;
+      certificate: `certbot certonly --nginx --cert-name venuemanager.noodev8.com
+      -d venuemanager.noodev8.com` (drops pubweb), then
       `certbot delete --cert-name pubweb.noodev8.com`.
 - [ ] `git grep -i pubweb` in all three repos returns nothing (MEDIA.md and this
       file excepted, as history; the Cloudinary code until the January clean-up).
