@@ -138,6 +138,9 @@ prebuilt Linux binary, nothing to compile.
    Those routes only accept paths in the logged-in venue's own folder.
 5. Deleting or replacing an image deletes the old file once no row uses it.
    If the gallery or menu is already full, the just-uploaded file is deleted.
+   The live site keeps its last published copy until Publish, so a deleted
+   image can show as broken there until then. Kept on purpose: the
+   "unpublished changes" banner prompts the venue (decided 2026-12-18).
 
 During the switch those routes still accept the old Cloudinary fields
 (`image_url` + `cloudinary_public_id`), so the old admin keeps working until
@@ -256,8 +259,11 @@ Ticked by Windows from what the VPS side reports, with the date.
       identical to before; all 59 image URLs 200; upload route refuses requests
       without a login. Previous API kept at `/root/pubweb-server.predeploy-2026-12-18` (2026-12-18)
 - [x] Windows: new admin pushed (52d6066) (2026-12-18)
-- [ ] Andreas: test upload, replace and delete in the admin
+- [x] Andreas: upload, replace, delete + Publish tested on Inglenook; file removed from disk
+      on delete; site updated after Publish (2026-12-18)
 - [ ] Inglenook: copy images across; check site + admin
-- [ ] Inglenook site repo: `remotePatterns` for `/media/`, remove Cloudinary loader; deploy
+- [x] Inglenook site repo: `remotePatterns` for `/media/` (585f139, 2026-12-18)
+- [x] Inglenook Publish: new Vercel deploy hook saved for venue 2 (old project was deleted) (2026-12-18)
+- [ ] Inglenook site repo: remove Cloudinary loader once its images are copied
 - [ ] One week later: Nags Head copy; check site + admin; update its site code
 - [ ] Final clean-up (see above)
