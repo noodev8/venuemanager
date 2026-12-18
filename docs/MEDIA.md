@@ -72,8 +72,10 @@ nginx answers first, so that is never reached.
 
 ### Migration SQL (run on the VPS, after a backup)
 
-Additive: existing rows and values are untouched. Tested on a copy of the
-schema inside a rolled-back transaction on 2026-12-18.
+**Applied to production on 2026-12-18** (from Windows, after backing up both
+tables to `D:\projects\backups\pubweb\2026-12-18-before-media-migration`).
+All 59 existing rows verified identical; live API checked for both venues.
+Additive: the old API works unchanged with it. Kept here for reference.
 
 ```sql
 BEGIN;
@@ -111,6 +113,7 @@ COMMIT;
 ```
 MEDIA_ROOT=/apps/media/pubweb
 MEDIA_BASE_URL=https://pubweb.noodev8.com/media
+MEDIA_VENUE_LIMIT_MB=100
 ```
 
 Without these, uploads return `SERVER_ERROR` (old Cloudinary images still show).
@@ -146,7 +149,16 @@ VPS serves each file only occasionally.
 
 ## Keeping space under control
 
-- Size cap + WebP at upload keeps files small (all 72 current images ≈ 20–30 MB).
+- Size cap + WebP at upload keeps files small. Measured on our own images
+  (2026-12-18): gallery ≈ 140 KB average (up to ~600 KB for a full phone
+  photo), menu pages ≈ 210 KB. A heavy venue is ~20–30 MB; the Nags Head
+  would be ~7 MB. All 59 current images are a few MB.
+- **Per-venue cap: `MEDIA_VENUE_LIMIT_MB` (default 100 MB).** Uploads that
+  would go over it are refused with `STORAGE_LIMIT_REACHED` ("Image storage
+  is full… delete some images first"). Change the `.env` value to adjust; no
+  code change. Count limits stay as well: 30 gallery images per venue, 10
+  images per menu (they protect the admin, page weight and Vercel's image
+  allowance; raise when a venue asks).
 - Delete/replace removes files, so nothing piles up from normal use.
 - No new backup jobs, no dumps, no copies of copies. The media folder joins the
   **existing VPS backup method** with its existing trimming; the VPS side checks
@@ -158,8 +170,8 @@ VPS serves each file only occasionally.
 
 ## Switch-over order (matters)
 
-1. **Migration SQL first.** The new API reads `storage_path`; deployed before
-   the migration, every gallery and menu read would fail.
+1. **Migration SQL first.** Done 2026-12-18. (The new API reads
+   `storage_path`; deployed before the migration, every read would fail.)
 2. **Deploy the API** with `deploy.txt`. Old admin keeps working (old fields
    still accepted).
 3. **Windows pushes the new admin** (pubweb-web deploys from `main` on Vercel).
@@ -219,24 +231,27 @@ their own folder beside it (`/apps/media/<project>/`).
 Ticked by Windows from what the VPS side reports, with the date.
 
 **Preparation (VPS)**
-- [ ] Report free space: `df -h /apps`, and how the existing backup method works
+- [x] Free space: 102 GB of 116 GB free (2026-12-18). Images backup to Drive being set up by the VPS
 - [ ] Create `/apps/media/pubweb/` owned by the user pm2 runs as (the API writes
       there); nginx can read it
 - [ ] Add the `/media/` location and `client_max_body_size 12m;` to nginx; `nginx -t`; reload
 - [ ] Test: a file placed in `/apps/media/pubweb/` loads at `https://pubweb.noodev8.com/media/<file>`, then remove it
-- [ ] Add `MEDIA_ROOT` and `MEDIA_BASE_URL` to the production `.env`
+- [ ] Add `MEDIA_ROOT`, `MEDIA_BASE_URL` and `MEDIA_VENUE_LIMIT_MB=100` to the production `.env`
 - [ ] Add `/apps/media/pubweb` to the existing backup method (report how)
 
 **Code (Windows)**
 - [x] Migration SQL in this file, tested in a rolled-back transaction (2026-12-18)
 - [x] API: `/api/media/upload_image`, file deletion, URL building from `storage_path`;
       old Cloudinary fields still accepted (2026-12-18)
+- [x] API: per-venue storage cap, `MEDIA_VENUE_LIMIT_MB` default 100 (2026-12-18)
 - [ ] Admin: uploads go to the API instead of Cloudinary (held back until the API is deployed)
-- [x] Server lint + upload/delete tests passed (2026-12-18)
+- [x] Server lint + upload/delete/cap tests passed (2026-12-18)
 
 **Switch over (in the order above)**
-- [ ] VPS: backup, then apply the migration SQL
-- [ ] VPS: `git pull` + deploy the API with `deploy.txt`; check `pm2 logs` is clean
+- [x] Migration SQL applied to production from Windows, backup taken, rows verified (2026-12-18)
+- [ ] VPS: discard any local edit to this file (`git checkout -- docs/MEDIA.md`),
+      `git status` clean, then `git pull` + deploy the API with `deploy.txt`;
+      check `pm2 logs` is clean and both venues' galleries still load
 - [ ] Windows: push the new admin
 - [ ] Andreas: test upload, replace and delete in the admin
 - [ ] Inglenook: copy images across; check site + admin

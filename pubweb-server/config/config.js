@@ -31,10 +31,12 @@ module.exports = {
   },
 
   // Media storage (see docs/MEDIA.md)
-  // root:    folder on disk holding venue-<id>/... files
-  // baseUrl: public URL that serves that folder (nginx in production)
+  // root:         folder on disk holding venue-<id>/... files
+  // baseUrl:      public URL that serves that folder (nginx in production)
+  // venueLimitMb: most disk space one venue's images may use
   media: {
     root: process.env.MEDIA_ROOT,
-    baseUrl: (process.env.MEDIA_BASE_URL || '').replace(/\/+$/, '')
+    baseUrl: (process.env.MEDIA_BASE_URL || '').replace(/\/+$/, ''),
+    venueLimitMb: parseInt(process.env.MEDIA_VENUE_LIMIT_MB) || 100
   }
 };

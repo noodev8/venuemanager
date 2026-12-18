@@ -47,6 +47,27 @@ function assertConfigured() {
 }
 
 /**
+ * Total size in bytes of everything stored in a venue's folder.
+ * A venue with nothing stored yet uses 0.
+ */
+async function venueUsageBytes(venueId) {
+  const dir = path.join(config.media.root, `venue-${venueId}`);
+  let entries;
+  try {
+    entries = await fs.readdir(dir, { recursive: true, withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return 0;
+    throw error;
+  }
+  const sizes = await Promise.all(
+    entries
+      .filter((entry) => entry.isFile())
+      .map(async (entry) => (await fs.stat(path.join(entry.parentPath, entry.name))).size)
+  );
+  return sizes.reduce((total, size) => total + size, 0);
+}
+
+/**
  * Process an uploaded image and save it under the venue's folder.
  * Rejects anything that isn't really a JPEG, PNG or WebP, whatever its
  * file name or browser-reported type says.
@@ -54,6 +75,9 @@ function assertConfigured() {
  * @param {Buffer} buffer - The uploaded file
  * @param {number} venueId - Venue the image belongs to (from the login)
  * @param {string} kind - 'gallery' or 'menus'
+ * Refused with STORAGE_LIMIT_REACHED if it would take the venue over its
+ * disk allowance (MEDIA_VENUE_LIMIT_MB, default 100 MB).
+ *
  * @returns {Promise<{ok: true, storagePath: string} | {ok: false, code: string, message: string}>}
  */
 async function saveImage(buffer, venueId, kind) {
@@ -81,6 +105,17 @@ async function saveImage(buffer, venueId, kind) {
     .resize(MAX_DIMENSION, MAX_DIMENSION, { fit: 'inside', withoutEnlargement: true })
     .webp({ quality: WEBP_QUALITY })
     .toBuffer();
+
+  // Keep each venue within its disk allowance. Checked on the converted
+  // file, which is what actually gets stored.
+  const limitBytes = config.media.venueLimitMb * 1024 * 1024;
+  if ((await venueUsageBytes(venueId)) + output.length > limitBytes) {
+    return {
+      ok: false,
+      code: 'STORAGE_LIMIT_REACHED',
+      message: `Image storage is full (${config.media.venueLimitMb} MB). Delete some images first.`
+    };
+  }
 
   // Random name: no clashes, nothing guessable, and safe to cache forever
   // because a replaced image always gets a new name.
@@ -179,6 +214,7 @@ async function releaseImage(image, countRefs) {
 
 module.exports = {
   KINDS,
+  venueUsageBytes,
   saveImage,
   deleteFile,
   imageUrl,
