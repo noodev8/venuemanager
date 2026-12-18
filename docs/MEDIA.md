@@ -231,28 +231,31 @@ their own folder beside it (`/apps/media/<project>/`).
 Ticked by Windows from what the VPS side reports, with the date.
 
 **Preparation (VPS)**
-- [x] Free space: 102 GB of 116 GB free (2026-12-18). Images backup to Drive being set up by the VPS
-- [ ] Create `/apps/media/pubweb/` owned by the user pm2 runs as (the API writes
-      there); nginx can read it
-- [ ] Add the `/media/` location and `client_max_body_size 12m;` to nginx; `nginx -t`; reload
-- [ ] Test: a file placed in `/apps/media/pubweb/` loads at `https://pubweb.noodev8.com/media/<file>`, then remove it
-- [ ] Add `MEDIA_ROOT`, `MEDIA_BASE_URL` and `MEDIA_VENUE_LIMIT_MB=100` to the production `.env`
-- [ ] Add `/apps/media/pubweb` to the existing backup method (report how)
+- [x] Free space: 102 GB of 116 GB free (2026-12-18)
+- [x] `/apps/media/pubweb/` created, root:root 755 (pm2 runs as root) (2026-12-18)
+- [x] nginx `/media/` block + `client_max_body_size 12m;`, `nginx -t`, reloaded (2026-12-18)
+- [x] Tested: 200 with immutable cache header; missing file and listing 404; POST 403 (2026-12-18)
+- [x] Production `.env`: `MEDIA_ROOT`, `MEDIA_BASE_URL`, `MEDIA_VENUE_LIMIT_MB=100` (2026-12-18)
+- [x] Backup: nightly `pg_backup.sh` runs `rclone sync /apps/media/pubweb` → Drive
+      `ServerBackups/media-pubweb` (one mirror, not nightly copies). Deleted or
+      replaced files move to `media-pubweb-deleted/<date>/`, purged after 10 days.
+      A failure shows FAILED on the bcweb dashboard. Restore:
+      `rclone copy bcgoogle:ServerBackups/media-pubweb /apps/media/pubweb` (2026-12-18)
 
 **Code (Windows)**
 - [x] Migration SQL in this file, tested in a rolled-back transaction (2026-12-18)
 - [x] API: `/api/media/upload_image`, file deletion, URL building from `storage_path`;
       old Cloudinary fields still accepted (2026-12-18)
 - [x] API: per-venue storage cap, `MEDIA_VENUE_LIMIT_MB` default 100 (2026-12-18)
-- [ ] Admin: uploads go to the API instead of Cloudinary (held back until the API is deployed)
+- [x] Admin: uploads go to the API instead of Cloudinary (2026-12-18)
 - [x] Server lint + upload/delete/cap tests passed (2026-12-18)
 
 **Switch over (in the order above)**
 - [x] Migration SQL applied to production from Windows, backup taken, rows verified (2026-12-18)
-- [ ] VPS: discard any local edit to this file (`git checkout -- docs/MEDIA.md`),
-      `git status` clean, then `git pull` + deploy the API with `deploy.txt`;
-      check `pm2 logs` is clean and both venues' galleries still load
-- [ ] Windows: push the new admin
+- [x] VPS: API deployed at 8155dfe; pm2 clean; galleries and menus for venues 1 and 2
+      identical to before; all 59 image URLs 200; upload route refuses requests
+      without a login. Previous API kept at `/root/pubweb-server.predeploy-2026-12-18` (2026-12-18)
+- [x] Windows: new admin pushed (52d6066) (2026-12-18)
 - [ ] Andreas: test upload, replace and delete in the admin
 - [ ] Inglenook: copy images across; check site + admin
 - [ ] Inglenook site repo: `remotePatterns` for `/media/`, remove Cloudinary loader; deploy
