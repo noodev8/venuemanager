@@ -73,9 +73,11 @@ VALUES (
 - [ ] Replace favicon — delete default `src/app/favicon.ico` and copy the standard `src/app/icon.svg` (hexagon) from an existing site
 - [ ] Replace or remove hero images and any hardcoded imagery
 
-## 6. Cloudinary
+## 6. Images
 
-- [ ] Create a new folder path in Cloudinary for this client's images
+- [ ] Add `remotePatterns` for `https://pubweb.noodev8.com/media/**` to the site's `next.config.ts`
+      (images uploaded through the admin are stored on the pubweb server — see `docs/MEDIA.md`;
+      the venue's folder is created automatically on first upload)
 - [ ] Verify image uploads work through the admin tool for the new venue
 
 ## 7. Server Config
@@ -85,8 +87,11 @@ VALUES (
 
 ## 8. Deploy
 
-- [ ] Create a new Vercel project for the site
+- [ ] Create a new Vercel project for the site (Root Directory = the `<name>-web` folder)
 - [ ] Set environment variables: `API_URL` (production), `VENUE_ID`
+- [ ] Create a Deploy Hook (Vercel → project → Settings → Git → Deploy Hooks, branch `main`)
+      and save its URL in that venue's `venues.deploy_hook_url`. Without it the admin's
+      Publish button fails. Redo if the Vercel project is ever recreated. Treat the URL as a secret.
 - [ ] Check revalidate time is set to production value (60s) not dev value (5s)
 - [ ] Deploy and verify all pages load
 
