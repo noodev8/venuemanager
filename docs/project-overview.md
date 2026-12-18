@@ -6,14 +6,18 @@ Website platform for local businesses — pubs, cafes, salons, trades, and more.
 
 ```
 onlinefrontdoor/
-├── sites/                       # Public websites (one per venue)
-│   ├── nagsheadgarthmyl-web/    # The Nags Head Inn (Next.js)
-│   ├── inglenook-web/           # The Inglenook (Next.js)
-│   └── [newvenue-web/]          # Future venue sites
+├── sites/                       # Legacy: websites not yet moved out
+│   └── nagsheadgarthmyl-web/    # The Nags Head Inn (Next.js)
 ├── pubweb-server/               # API server (Express.js)
 ├── pubweb-web/                  # Admin UI — Venue Manager (Next.js)
 └── docs/                        # Shared documentation
 ```
+
+Each website is its own project and repo under `D:\projects\websites\<name>\`,
+with the site in `<name>-web/` (Vercel Root Directory) and room for `docs/`
+or other apps alongside:
+
+- The Inglenook: `websites/inglenook` → github.com/noodev8/inglenook
 
 ## Projects
 
