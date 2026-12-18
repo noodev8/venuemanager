@@ -114,15 +114,24 @@ Order: venue 2 (Inglenook) first; venue 1 (Nags Head) after a week of watching.
 - Drop `image_url` / `cloudinary_public_id` columns (backup first).
 - Close the Cloudinary account.
 
+## Why the folder is called `pubweb`
+
+These files belong to the pubweb platform: its admin uploads them, its database
+points at them, its API deletes them. A website that doesn't use pubweb keeps
+its images in its own repo or storage, never here. Other projects can have
+their own folder beside it (`/apps/media/<project>/`).
+
 ## Scaling, without overkill
 
-- Site visitors hit Vercel's image cache, not the VPS. A busy venue adds little
-  VPS load.
-- If disk becomes the limit: move `/apps/media/pubweb` to object storage or a
-  bigger disk and change `MEDIA_BASE_URL`.
-- A venue on its own VPS is possible (its own media folder moves cleanly), but
-  the API and database are shared, so it means running a second copy of the
-  platform. Only worth it for a large paying client; a bigger VPS comes first.
+- Websites run on Vercel, not the VPS, and are built at publish time (ISR off).
+  Visitors get pages and images from Vercel's cache, so a busy site adds little
+  VPS load. The VPS holds only pubweb: API, database, media.
+- Moving pubweb to its own VPS later: copy the API, database and
+  `/apps/media/pubweb/` across, then point `pubweb.noodev8.com` at the new
+  machine. Sites need no change (they only know `API_URL`), and stored paths
+  stay valid (they are relative; the base comes from `MEDIA_BASE_URL`).
+- If disk becomes the limit: move `/apps/media/pubweb` to a bigger disk or
+  object storage and change `MEDIA_BASE_URL`.
 
 ## Who does what
 
