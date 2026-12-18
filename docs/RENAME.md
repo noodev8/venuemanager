@@ -95,22 +95,33 @@ already says "Venue Manager".
 
 ## 3. Windows, GitHub, Vercel (together)
 
-- [ ] Andreas: rename the repo on GitHub.
-- [ ] Windows: rename the folder and subfolders; update the git remote, package
+- [x] Andreas: rename the repo on GitHub.
+- [x] Windows: rename the folder and subfolders; update the git remote, package
       names, docs, comments, CLAUDE.md, `.vercelignore`, `deploy.txt`; move
       Claude's memory to the new project path. Site repos: comments.
       Windows `.env`: DB_NAME, DB_USER (Windows connects to production too).
-- [ ] Andreas, Vercel: admin Root Directory → `venuemanager-web`; API address
+- [x] Andreas, Vercel: admin Root Directory → `venuemanager-web`; API address
       variable for the admin and both sites → `https://venuemanager.noodev8.com`.
-- [ ] VPS: clone's git remote → `https://github.com/noodev8/venuemanager.git`; `git pull`.
-- [ ] Windows: push.
+- [x] VPS: clone's git remote → `https://github.com/noodev8/venuemanager.git`; `git pull`.
+- [x] Windows: push.
+- Done 2026-12-18. GitHub renamed (old URL redirects). Vercel admin: Root Directory
+  `venuemanager-web`, `NEXT_PUBLIC_API_URL` new domain, Cloudinary variables deleted
+  (no code reads them). Inglenook and Nags Head: `API_URL` new domain, redeployed.
+  Windows: 01dbe8f (subfolders, names, docs, deploy.txt now `pm2 restart
+  venuemanager-prod`), site comments c32b968 / 31bc9da; local `.env` DB name/user
+  (login checked); memory copied to the new project path. Admin bundle uses only
+  the new domain. VPS: remote `git@github.com:noodev8/venuemanager.git`, deployed
+  01dbe8f (6 files, nothing deleted), restarted from a clean env, pm2 saved;
+  /health 200 on both names; galleries 30 + 7 on the new domain.
 
 ## 4. Publish and check
 
-- [ ] Publish Inglenook and the Nags Head.
+- [x] Inglenook and the Nags Head rebuilt with the new `API_URL` (Vercel redeploy,
+      same as Publish): menus and gallery images all from `venuemanager.noodev8.com`;
+      Nags Head 8 pages 200, gallery 144 / menus 114 image refs as before (2026-12-18)
 - [ ] Admin logs in; upload, replace, delete work; file appears/disappears
       under `/apps/media/venuemanager`.
-- [ ] Both sites: all pages 200; images from the new domain.
+- [x] Both sites: all pages 200; images from the new domain (2026-12-18)
 - [ ] Next backup (or a manual run) reports OK on the bcweb dashboard.
 
 ## 5. Remove the old name
