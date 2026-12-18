@@ -190,8 +190,10 @@ Order: venue 2 (Inglenook) first; venue 1 (Nags Head) after a week of watching.
    original from Cloudinary, process it like a new upload, save it, set
    `storage_path`. Only that venue's rows change; `image_url` is kept as it was,
    so undo = set `storage_path` back to NULL.
-3. Check the venue's site pages (home, gallery, menus) and the admin.
-4. Delete the one-off script afterwards. It is not kept in the repo.
+3. Set `has_unpublished_changes = true` for that venue (the copy bypasses the
+   admin, so nothing else does), then press Publish in that venue's admin.
+4. Check the venue's site pages (home, gallery, menus) and the admin.
+5. Delete the one-off script afterwards. It is not kept in the repo.
 
 ## Final clean-up (after every venue is moved and checked)
 
@@ -261,7 +263,8 @@ Ticked by Windows from what the VPS side reports, with the date.
 - [x] Windows: new admin pushed (52d6066) (2026-12-18)
 - [x] Andreas: upload, replace, delete + Publish tested on Inglenook; file removed from disk
       on delete; site updated after Publish (2026-12-18)
-- [ ] Inglenook: copy images across; check site + admin
+- [x] Inglenook: 9 images copied (7 gallery 206×206, 2 menu pages); all load from
+      /media/venue-2; Cloudinary URLs kept for undo; venue 1 untouched (2026-12-18)
 - [x] Inglenook site repo: `remotePatterns` for `/media/` (585f139, 2026-12-18)
 - [x] Inglenook Publish: new Vercel deploy hook saved for venue 2 (old project was deleted) (2026-12-18)
 - [ ] Inglenook site repo: remove Cloudinary loader once its images are copied
