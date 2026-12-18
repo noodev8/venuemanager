@@ -119,8 +119,13 @@ already says "Venue Manager".
 - [x] Inglenook and the Nags Head rebuilt with the new `API_URL` (Vercel redeploy,
       same as Publish): menus and gallery images all from `venuemanager.noodev8.com`;
       Nags Head 8 pages 200, gallery 144 / menus 114 image refs as before (2026-12-18)
-- [ ] Admin logs in; upload, replace, delete work; file appears/disappears
-      under `/apps/media/venuemanager`.
+- [x] Admin logs in; upload, replace, delete work; file appears/disappears
+      under `/apps/media/venuemanager` (2026-12-18). Andreas logged in and, on the
+      venue 2 gallery, did upload + delete, then upload, replace, delete; VPS watched
+      the folder: each file appeared/was swapped/removed on disk at the right moment,
+      URLs 200 then 404, venue 2 back to 7 rows (ids 59-65) and the same files as
+      before; `/apps/media/pubweb` absent; pm2 logs clean throughout. From Windows:
+      galleries 30 + 7, all on the new domain and 200.
 - [x] Both sites: all pages 200; images from the new domain (2026-12-18)
 - [ ] Next backup (or a manual run) reports OK on the bcweb dashboard.
 
