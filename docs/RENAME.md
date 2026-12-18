@@ -64,22 +64,34 @@ already says "Venue Manager".
 
 ## 2. VPS switch (admin offline a few minutes; sites unaffected)
 
-- [ ] Database backup (existing method), then `pm2 stop pubweb-prod`.
-- [ ] `ALTER DATABASE pubweb RENAME TO venuemanager;`
+- [x] Database backup (existing method), then `pm2 stop pubweb-prod`.
+- [x] `ALTER DATABASE pubweb RENAME TO venuemanager;`
       `ALTER ROLE pubweb_user RENAME TO venuemanager_user;` (SCRAM: password kept).
-- [ ] `pg_hba.conf:137` → `host venuemanager venuemanager_user 0.0.0.0/0 md5`;
+- [x] `pg_hba.conf:137` → `host venuemanager venuemanager_user 0.0.0.0/0 md5`;
       `systemctl reload postgresql`. Must happen before the API starts.
-- [ ] Move `/apps/pubweb`, `/apps/production/pubweb-server`, `/apps/media/pubweb`
+- [x] Move `/apps/pubweb`, `/apps/production/pubweb-server`, `/apps/media/pubweb`
       to the new names. (The clone's git remote changes in step 3, after the GitHub
       rename; until then `git pull` still uses the old address.)
-- [ ] `.env`: `DB_NAME`, `DB_USER`, `MEDIA_ROOT=/apps/media/venuemanager`,
+- [x] `.env`: `DB_NAME`, `DB_USER`, `MEDIA_ROOT=/apps/media/venuemanager`,
       `MEDIA_BASE_URL=https://venuemanager.noodev8.com/media`.
-- [ ] nginx: `/media/` alias → `/apps/media/venuemanager/`; rename the site file
+- [x] nginx: `/media/` alias → `/apps/media/venuemanager/`; rename the site file
       to `venuemanager.noodev8.com` (and its sites-enabled link); `nginx -t`; reload.
-- [ ] `pg_backup.sh` (DATABASES, MEDIA_DIR, Drive folders, messages) and
+- [x] `pg_backup.sh` (DATABASES, MEDIA_DIR, Drive folders, messages) and
       `db-maint/README.md`; rename the Drive folders. `/root/server-rebuild/README.md`.
-- [ ] `pm2 delete pubweb-prod`, start as `venuemanager-prod`, `pm2 save`,
+- [x] `pm2 delete pubweb-prod`, start as `venuemanager-prod`, `pm2 save`,
       refresh startup. Check the API on both names.
+- Done 2026-12-18; API down ~2 min (20:16-20:18 UTC). Pre-rename DB backup
+  `/apps/backups/pubweb_backup_prerename_2026-12-18-2015.dump.gz` (+ Drive; trimmed
+  automatically after 3/10 days). File backups in `/root/*-2026-12-18-rename` and
+  `*-step2`. No `media-pubweb` Drive folders existed yet (first media sync is tonight),
+  so nothing to rename. pm2 process recreated from a clean env (the first start had
+  picked up the VPS Claude session's variables); dump.pm2 clean. Full backup not run:
+  check the bcweb dashboard after tonight's 01:00 run. `pg_backup.sh` changes are
+  uncommitted in the `/apps/scripts` repo.
+  Checked by VPS: gallery/menus/venue for venues 1 and 2 byte-identical apart from
+  image URLs, now all 59 on `venuemanager.noodev8.com/media/` and 200. Checked from
+  Windows: /health 200 on both names; galleries 30 + 7 images, none on the old
+  domain; both sites 200.
 
 ## 3. Windows, GitHub, Vercel (together)
 
