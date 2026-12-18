@@ -7,27 +7,17 @@
 - Bias towards customer acquisition over speculative product work. Speed improvements come from repetition, not from pre-building features nobody's using yet.
 - Keep things process-driven and mechanical, not relationship-based or soft-touch.
 
+## Websites
+
+- Every website gets its own design. Don't reuse another site's look, layout or styling as the starting point unless asked.
+
 ## Project Context
 
-- **Product:** Online Front Door (onlinefrontdoor.co.uk) — managed online presence for local businesses
-- **Parent company:** Noodev8 (noodev8.com)
-- **Pricing:** £55/month or £600/year (annual discount)
-- **Status:** 1 paying customer (The Nags Head), building the next few to prove the model
-- **Start here:** `docs/STATUS.md` — current pipeline, next actions, quick wins
-- **Sales process:** `docs/SALES_PROCESS.md` — FIND → BUILD → DELIVER → CHECK → ENGAGE → IMPROVE → CONVERT
-- **Business plan:** `docs/BUSINESS_PLAN.md`
+- **Product:** Online Front Door (onlinefrontdoor.co.uk), a managed online presence for local businesses. Parent company: Noodev8 (noodev8.com)
+- **Start here:** `docs/STATUS.md` for pipeline and next actions, `docs/SALES_PROCESS.md`, `docs/BUSINESS_PLAN.md` (pricing)
 
-## ESLint Rules
+## Code
 
-**IMPORTANT**: Never add `eslint-disable` comments to hide warnings or errors without confirming with the user first. ESLint catches real issues that need proper fixes.
-
-Acceptable exceptions (after discussion):
-- React 19's `react-hooks/set-state-in-effect` for standard data-loading-on-mount patterns
-- Third-party component issues that cannot be fixed without forking
-
-## Code Standards
-
-- Use Next.js `<Image>` component instead of `<img>` tags for automatic optimization
-- Never use the `unoptimized` prop on `<Image>` — configure `remotePatterns` in `next.config.ts` instead. `unoptimized` bypasses Next.js image optimization and is a workaround, not a fix.
-- Fix unused variables - don't leave dead code
+- Never add `eslint-disable` comments without confirming with the user first. Fix the underlying issue.
+- Never use the `unoptimized` prop on `<Image>`. Configure `remotePatterns` in `next.config.ts` instead.
 - Keep dependencies up to date

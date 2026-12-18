@@ -1,25 +1,20 @@
 # New Site Setup Checklist
 
-Generic checklist for setting up a new venue website. Adapt as needed per client.
+The plumbing for connecting a new website to Venue Manager. Design is open: each site gets its own look.
 
 ---
 
 ## 1. Planning
 
 - [ ] Decide which pages/features the new site needs (menus, gallery, rooms, events, explore, contact etc.)
-- [ ] Gather or plan site content: hero images, branding colours, fonts, logo, descriptions
 - [ ] Get client contact details (phone, email, social links, address)
 - [ ] Get or decide on the domain name
 
-## 2. Copy the Site
+## 2. Project
 
-- [ ] Create the project folder `D:\projects\websites\<name>\` and copy an existing
-      site's `<name>-web/` into it as `<name>-web/`, plus the root `.gitignore`
-      (one per project, at the root). Own GitHub repo when ready (`noodev8/<name>`).
-- [ ] Run `npm install` in the new folder for a clean dependency setup
-- [ ] Update `src/lib/config.ts` with client-specific values (phone, booking URL etc.)
-- [ ] Remove or add pages/components to match the features decided in step 1
-- [ ] Update mock/fallback data or remove what's no longer relevant
+- [ ] Create the project folder `D:\projects\websites\<name>\` with the site in `<name>-web/`
+      and a root `.gitignore` (one per project, at the root). Own GitHub repo when ready (`noodev8/<name>`).
+- [ ] Reuse the API/data code from an existing site if useful, but not its design
 
 ## 3. Database
 
@@ -67,27 +62,19 @@ VALUES (
 - [ ] Verify the admin login works for the new venue
 - [ ] Confirm the new site runs locally (`npm run dev`) and loads data for the correct venue
 
-## 5. Branding & Styling
-
-- [ ] Update fonts in `layout.tsx`
-- [ ] Update colour scheme in CSS/Tailwind config
-- [ ] Replace metadata — site title, description, OG tags
-- [ ] Replace favicon — delete default `src/app/favicon.ico` and copy the standard `src/app/icon.svg` (hexagon) from an existing site
-- [ ] Replace or remove hero images and any hardcoded imagery
-
-## 6. Images
+## 5. Images
 
 - [ ] Add `remotePatterns` for `https://venuemanager.noodev8.com/media/**` to the site's `next.config.ts`
       (images uploaded through the admin are stored on the Venue Manager server — see `docs/MEDIA.md`;
       the venue's folder is created automatically on first upload)
 - [ ] Verify image uploads work through the admin tool for the new venue
 
-## 7. Server Config
+## 6. Server Config
 
 - [ ] Add the new site's domain to `ALLOWED_ORIGINS` in the server `.env`
 - [ ] Restart the API server to pick up CORS changes
 
-## 8. Deploy
+## 7. Deploy
 
 - [ ] Create a new Vercel project for the site (Root Directory = the `<name>-web` folder)
 - [ ] Set environment variables: `API_URL` (production), `VENUE_ID`
@@ -97,7 +84,7 @@ VALUES (
 - [ ] Check revalidate time is set to production value (60s) not dev value (5s)
 - [ ] Deploy and verify all pages load
 
-## 9. Post-Launch Checks
+## 8. Post-Launch Checks
 
 - [ ] Client can log into admin tool and manage their content
 - [ ] Changes made in admin appear on the live site (within cache time)
@@ -112,4 +99,3 @@ VALUES (
 - The admin tool (Venue Manager) needs no changes — it already supports multiple venues
 - Each site is an independent deployment with its own `VENUE_ID`
 - Content can be skipped initially and added later through the admin tool
-- Images from a previous site can be used as placeholders until real ones are ready
