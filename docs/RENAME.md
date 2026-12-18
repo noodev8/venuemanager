@@ -127,7 +127,13 @@ already says "Venue Manager".
       before; `/apps/media/pubweb` absent; pm2 logs clean throughout. From Windows:
       galleries 30 + 7, all on the new domain and 200.
 - [x] Both sites: all pages 200; images from the new domain (2026-12-18)
-- [ ] Next backup (or a manual run) reports OK on the bcweb dashboard.
+- [x] Next backup (or a manual run) reports OK on the bcweb dashboard (2026-12-18).
+      Manual run by VPS with a cron-like env, 21:00-21:08, exit 0, no warnings;
+      bclog row OK. `venuemanager_backup_2026-12-18.dump.gz` 20,831 bytes (pre-rename
+      dump 20,829), on Drive. Drive `media-venuemanager` created, 59 files = disk.
+      `media-venuemanager-deleted` appears on the first sync that removes a file.
+      Old `pubweb_backup_*` dumps age out (3 days local, 10 on Drive).
+      `pg_backup.sh` + README changes still uncommitted in `/apps/scripts`.
 
 ## 5. Remove the old name
 
