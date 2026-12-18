@@ -268,9 +268,16 @@ Ticked by Windows from what the VPS side reports, with the date.
 - [x] Inglenook site repo: `remotePatterns` for `/media/` (585f139, 2026-12-18)
 - [x] Inglenook Publish: new Vercel deploy hook saved for venue 2 (old project was deleted) (2026-12-18)
 - [x] Inglenook site repo: Cloudinary code removed (0d8c91c); live site checked, no Cloudinary left (2026-12-18)
-- [ ] Around 2026-12-25: Nags Head (venue 1). Same steps as Inglenook:
-      `remotePatterns` in `sites/nagsheadgarthmyl-web/next.config.ts` first (pushed and live
-      BEFORE the copy, or its next build breaks); then the copy, set the unpublished flag,
-      Publish, check; then remove its Cloudinary code.
-      Building locally: delete `.next` first, or Next.js reuses old API data from its cache.
-- [ ] Final clean-up (see above)
+- [x] Nags Head (venue 1), done 2026-12-18 (moved forward from 12-25):
+      `remotePatterns` live first (da72ceb); VPS copied 50 images (30 gallery, 20 menu;
+      14.1 MB on Cloudinary → 10.0 MB ours; backup pubweb_backup_2026-12-18_pre-nagshead-media);
+      all 50 checked against originals; Published; live site matches the before-snapshot
+      (menus 114, gallery 144 image refs, all /media/); Cloudinary code removed (e0e321e).
+      No image row in any venue depends on Cloudinary now.
+- [ ] Final clean-up (see above). Wait about a week first: the Cloudinary URLs kept in
+      `image_url` are the quick undo until then. Then: remove Cloudinary from the API
+      (sign_upload route, utils/cloudinary.js, old fields in upload/replace routes,
+      scripts/clean-cloudinary.js, the `cloudinary` package) and the admin (loader,
+      remotePatterns, `/sign_upload` pattern); drop `image_url` and `cloudinary_public_id`
+      (backup first); remove CLOUDINARY_* from `.env`; close the account.
+      Also update Express (npm audit: body-parser); lodash goes with the cloudinary package.
