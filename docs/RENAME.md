@@ -142,8 +142,22 @@ already says "Venue Manager".
       certificate: `certbot certonly --nginx --cert-name venuemanager.noodev8.com
       -d venuemanager.noodev8.com` (drops pubweb), then
       `certbot delete --cert-name pubweb.noodev8.com`.
-- [ ] `git grep -i pubweb` in all three repos returns nothing (MEDIA.md and this
+      remotePatterns done 2026-12-18: admin ce64281, Inglenook 7b02d53, Nags Head
+      ee8e0e5. After the Vercel builds: both sites' home/menus/contact/gallery 200,
+      gallery images through `/_next/image` 200 (Nags Head 12, Inglenook 7), the old
+      domain now refused (400), no pubweb in the HTML. Admin checked by Andreas.
+      VPS done 2026-12-18 with Andreas's OK: nginx backup
+      `/root/nginx-backups/venuemanager.noodev8.com.20261218-211617`; cert reissued for
+      `venuemanager.noodev8.com` only (expires 2027-03-18); pubweb out of both
+      server_name lines and the redirect; old cert deleted; /health 200, media 200,
+      http→https 301, `certbot renew --dry-run` OK for all 6 certs; no pubweb left
+      under /etc/nginx or /etc/letsencrypt. From Windows: the old name now fails TLS.
+      Still to do: Andreas deletes the DNS record.
+- [x] `git grep -i pubweb` in all three repos returns nothing (MEDIA.md and this
       file excepted, as history; the Cloudinary code until the January clean-up).
+      Checked 2026-12-18: the sites have none; venuemanager only the Cloudinary code
+      and docs (cloudinary-optimisation, deployment-checklist preset, get_gallery
+      example), plus history notes in project-overview.md and LEAFLET_DRAFT.md.
 - [ ] Delete pre-rename backups after a week.
 
 **Undo, up to step 3:** rename back. The old domain keeps working until step 5.
