@@ -7,6 +7,17 @@ Both read this file before working on media.
 commit or push; it reports what it did to Andreas, who passes it to Windows,
 and Windows ticks the checklist. This avoids merge conflicts with code pushes.
 
+## Status (2026-12-18)
+
+**Done. Cloudinary is no longer used.** Every image of every website comes
+from `/media/`. Both pubweb websites (Inglenook and the Nags Head) are live on
+Vercel from their own repos with their Cloudinary code removed. No database row
+needs Cloudinary. The account can be closed in a few weeks (early January 2027)
+without risk. The API never contacts Cloudinary now: deleting or replacing an
+image removes our own file and stops there (the Cloudinary branch only runs for
+rows without a `storage_path`, and there are none). The final clean-up below is
+just tidying.
+
 ## Goal
 
 Store and serve all uploaded images from our own VPS instead of Cloudinary,
@@ -224,12 +235,29 @@ their own folder beside it (`/apps/media/<project>/`).
 
 ## Who does what
 
-- **Windows**: code in `pubweb-server` and `pubweb-web`, and each site repo
-  (e.g. `noodev8/inglenook`). Pushes to GitHub. Keeps this file up to date.
+- **Windows**: code in `pubweb-server` and `pubweb-web`, and each website's
+  repo. Pushes to GitHub. Keeps this file up to date.
   Never edits the VPS directly.
 - **VPS**: nginx, folders and permissions, `.env` values, deploying with
   `deploy.txt`, database changes, the one-off copy script, backups and checks.
   Never edits code or commits on the VPS: code changes go through Windows and git.
+
+## Websites
+
+Each website has its own folder under `D:\projects\websites\<name>`, its own
+Vercel project and domain, and (when Andreas asks) its own repo. pubweb holds
+only the platform: API, admin, database, media.
+
+| Website | Folder | Repo | Uses pubweb |
+|---|---|---|---|
+| The Nags Head Inn (venue 1) | `nagsheadgarthmyl` | `noodev8/nagsheadgarthmyl` | Yes: www.nagsheadgarthmyl.co.uk |
+| The Inglenook (venue 2) | `inglenook` | `noodev8/inglenook` | Yes |
+| Blend | `blend` | none yet (Andreas's choice) | No |
+
+Blend is not in the database (venue 5 removed 2026-12-18) and shows its own
+built-in text. Its code still has the old API client and a `res.cloudinary.com`
+`remotePatterns` entry. Neither is used, so Blend is not affected when
+Cloudinary closes. Remove both if Blend stays off pubweb.
 
 ## Checklist
 
@@ -274,8 +302,12 @@ Ticked by Windows from what the VPS side reports, with the date.
       all 50 checked against originals; Published; live site matches the before-snapshot
       (menus 114, gallery 144 image refs, all /media/); Cloudinary code removed (e0e321e).
       No image row in any venue depends on Cloudinary now.
-- [ ] Final clean-up (see above). Wait about a week first: the Cloudinary URLs kept in
-      `image_url` are the quick undo until then. Then: remove Cloudinary from the API
+- [x] Nags Head site moved to its own repo (`noodev8/nagsheadgarthmyl`, folder
+      `nagsheadgarthmyl-web`); Vercel now builds from it (58a2dcf). Live site checked:
+      all 8 pages 200, apex redirects to www, images load through `/_next/image`,
+      gallery from `/media/venue-1`, no Cloudinary anywhere (2026-12-18)
+- [ ] Final clean-up (see above). Wait a few weeks first (early January 2027): the
+      Cloudinary URLs kept in `image_url` are the quick undo until then. Then: remove Cloudinary from the API
       (sign_upload route, utils/cloudinary.js, old fields in upload/replace routes,
       scripts/clean-cloudinary.js, the `cloudinary` package) and the admin (loader,
       remotePatterns, `/sign_upload` pattern); drop `image_url` and `cloudinary_public_id`
