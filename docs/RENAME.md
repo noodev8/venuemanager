@@ -133,7 +133,8 @@ already says "Venue Manager".
       dump 20,829), on Drive. Drive `media-venuemanager` created, 59 files = disk.
       `media-venuemanager-deleted` appears on the first sync that removes a file.
       Old `pubweb_backup_*` dumps age out (3 days local, 10 on Drive).
-      `pg_backup.sh` + README changes still uncommitted in `/apps/scripts`.
+      `pg_backup.sh` + README changes committed and pushed by VPS with Andreas's OK:
+      a132647 in `noodev8/scripts`.
 
 ## 5. Remove the old name
 
