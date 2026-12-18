@@ -267,6 +267,10 @@ Ticked by Windows from what the VPS side reports, with the date.
       /media/venue-2; Cloudinary URLs kept for undo; venue 1 untouched (2026-12-18)
 - [x] Inglenook site repo: `remotePatterns` for `/media/` (585f139, 2026-12-18)
 - [x] Inglenook Publish: new Vercel deploy hook saved for venue 2 (old project was deleted) (2026-12-18)
-- [ ] Inglenook site repo: remove Cloudinary loader once its images are copied
-- [ ] One week later: Nags Head copy; check site + admin; update its site code
+- [x] Inglenook site repo: Cloudinary code removed (0d8c91c); live site checked, no Cloudinary left (2026-12-18)
+- [ ] Around 2026-12-25: Nags Head (venue 1). Same steps as Inglenook:
+      `remotePatterns` in `sites/nagsheadgarthmyl-web/next.config.ts` first (pushed and live
+      BEFORE the copy, or its next build breaks); then the copy, set the unpublished flag,
+      Publish, check; then remove its Cloudinary code.
+      Building locally: delete `.next` first, or Next.js reuses old API data from its cache.
 - [ ] Final clean-up (see above)
