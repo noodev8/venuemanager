@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { getMenus, createMenu, updateMenu, deleteMenu, Menu } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -33,19 +33,30 @@ export default function MenusPage() {
     description: '',
   });
 
-  const loadMenus = async () => {
-    if (!user) return;
-    const res = await getMenus(user.venue_id);
+  const applyMenus = useCallback((res: Awaited<ReturnType<typeof getMenus>>) => {
     if (res.return_code === 'SUCCESS' && res.menus) {
       setMenus(res.menus as unknown as Menu[]);
     }
     setIsLoading(false);
+  }, []);
+
+  // Reload after a create, delete or reorder
+  const loadMenus = async () => {
+    if (!user) return;
+    applyMenus(await getMenus(user.venue_id));
   };
 
+  // Load on open; ignore the answer if the user changed meanwhile
   useEffect(() => {
-    loadMenus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+    if (!user) return;
+    let cancelled = false;
+    getMenus(user.venue_id).then((res) => {
+      if (!cancelled) applyMenus(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, applyMenus]);
 
   const handleCreateMenu = async () => {
     if (!user || !newMenu.name || !newMenu.slug) {

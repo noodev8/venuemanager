@@ -40,8 +40,7 @@ export default function MenuEditPage() {
   const [isUploading, setIsUploading] = useState(false);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
-  const loadMenu = useCallback(async () => {
-    const res = await getMenu(menuId);
+  const applyMenu = useCallback((res: Awaited<ReturnType<typeof getMenu>>) => {
     if (res.return_code === 'SUCCESS' && res.menu) {
       const menuData = res.menu as unknown as Menu;
       setMenu(menuData);
@@ -52,11 +51,23 @@ export default function MenuEditPage() {
       router.push('/admin/menus');
     }
     setIsLoading(false);
-  }, [menuId, router]);
+  }, [router]);
 
+  // Reload after an upload, delete, reorder or save
+  const loadMenu = useCallback(async () => {
+    applyMenu(await getMenu(menuId));
+  }, [menuId, applyMenu]);
+
+  // Load on open; ignore the answer if the user moved to another menu meanwhile
   useEffect(() => {
-    loadMenu();
-  }, [loadMenu]);
+    let cancelled = false;
+    getMenu(menuId).then((res) => {
+      if (!cancelled) applyMenu(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [menuId, applyMenu]);
 
   const handleSaveMenu = async () => {
     if (!menu) return;

@@ -16,18 +16,20 @@ export default function VenuePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
-  const loadVenue = async () => {
-    if (!user) return;
-    const res = await getVenue(user.venue_id);
-    if (res.return_code === 'SUCCESS' && res.venue) {
-      setVenue(res.venue as unknown as Venue);
-    }
-    setIsLoading(false);
-  };
-
+  // Load on open; ignore the answer if the user changed meanwhile
   useEffect(() => {
-    loadVenue();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!user) return;
+    let cancelled = false;
+    getVenue(user.venue_id).then((res) => {
+      if (cancelled) return;
+      if (res.return_code === 'SUCCESS' && res.venue) {
+        setVenue(res.venue as unknown as Venue);
+      }
+      setIsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   const handleSave = async () => {

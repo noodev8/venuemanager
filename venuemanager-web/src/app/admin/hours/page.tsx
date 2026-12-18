@@ -38,29 +38,31 @@ export default function HoursPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
-  const loadHours = async () => {
-    if (!user) return;
-    const res = await getHours(user.venue_id);
-    const defaultHours: OpeningHours = {
-      regular: DAYS.map((day) => ({
-        day,
-        isClosed: false,
-        periods: [{ open: '12:00', close: '23:00' }],
-      })),
-      specialNotice: '',
-    };
-
-    if (res.return_code === 'SUCCESS' && res.hours && (res.hours as unknown as OpeningHours).regular?.length > 0) {
-      setHours(res.hours as unknown as OpeningHours);
-    } else {
-      setHours(defaultHours);
-    }
-    setIsLoading(false);
-  };
-
+  // Load on open; ignore the answer if the user changed meanwhile
   useEffect(() => {
-    loadHours();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!user) return;
+    let cancelled = false;
+    getHours(user.venue_id).then((res) => {
+      if (cancelled) return;
+      const defaultHours: OpeningHours = {
+        regular: DAYS.map((day) => ({
+          day,
+          isClosed: false,
+          periods: [{ open: '12:00', close: '23:00' }],
+        })),
+        specialNotice: '',
+      };
+
+      if (res.return_code === 'SUCCESS' && res.hours && (res.hours as unknown as OpeningHours).regular?.length > 0) {
+        setHours(res.hours as unknown as OpeningHours);
+      } else {
+        setHours(defaultHours);
+      }
+      setIsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   const handleSave = async () => {

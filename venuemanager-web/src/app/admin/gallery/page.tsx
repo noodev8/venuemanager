@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import {
   getGallery,
@@ -28,12 +28,9 @@ export default function GalleryPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
-  const loadGallery = useCallback(async () => {
-    if (!user) return;
-    const res = await getGallery(user.venue_id);
+  const applyGallery = useCallback((res: Awaited<ReturnType<typeof getGallery>>) => {
     if (res.return_code === 'SUCCESS' && res.images) {
       const imagesArray = res.images as unknown as GalleryImage[];
       const sortedImages = [...imagesArray].sort(
@@ -41,14 +38,35 @@ export default function GalleryPage() {
       );
       setImages(sortedImages);
       setOriginalImages(JSON.parse(JSON.stringify(sortedImages)));
-      setHasUnsavedChanges(false);
     }
     setIsLoading(false);
-  }, [user]);
+  }, []);
 
+  // Reload after an upload, delete or save
+  const loadGallery = useCallback(async () => {
+    if (!user) return;
+    applyGallery(await getGallery(user.venue_id));
+  }, [user, applyGallery]);
+
+  // Load on open; ignore the answer if the user changed meanwhile
   useEffect(() => {
-    loadGallery();
-  }, [loadGallery]);
+    if (!user) return;
+    let cancelled = false;
+    getGallery(user.venue_id).then((res) => {
+      if (!cancelled) applyGallery(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, applyGallery]);
+
+  // Unsaved changes: captions or order differ from what was last loaded/saved
+  const hasUnsavedChanges = useMemo(
+    () =>
+      JSON.stringify(images.map((img) => ({ id: img.id, caption: img.caption, sortOrder: img.sortOrder }))) !==
+      JSON.stringify(originalImages.map((img) => ({ id: img.id, caption: img.caption, sortOrder: img.sortOrder }))),
+    [images, originalImages]
+  );
 
   // Warn user about unsaved changes when leaving
   useEffect(() => {
@@ -60,14 +78,6 @@ export default function GalleryPage() {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [hasUnsavedChanges]);
-
-  // Check for unsaved changes
-  useEffect(() => {
-    const hasChanges =
-      JSON.stringify(images.map((img) => ({ id: img.id, caption: img.caption, sortOrder: img.sortOrder }))) !==
-      JSON.stringify(originalImages.map((img) => ({ id: img.id, caption: img.caption, sortOrder: img.sortOrder })));
-    setHasUnsavedChanges(hasChanges);
-  }, [images, originalImages]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
