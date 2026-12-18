@@ -9,7 +9,8 @@ import {
   deleteGalleryImage,
   replaceGalleryImage,
   reorderGallery,
-  signCloudinaryUpload,
+  uploadMediaImage,
+  MAX_IMAGE_UPLOAD_BYTES,
   GalleryImage,
 } from '@/lib/api';
 import { Card, CardContent } from '@/components/ui/card';
@@ -79,8 +80,8 @@ export default function GalleryPage() {
         toast.error(`${file.name}: must be JPG, PNG, or WebP`);
         continue;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error(`${file.name}: must be less than 5MB`);
+      if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+        toast.error(`${file.name}: must be 10MB or smaller`);
         continue;
       }
       validFiles.push(file);
@@ -101,31 +102,14 @@ export default function GalleryPage() {
     try {
       let uploaded = 0;
       for (const file of validFiles) {
-        const sig = await signCloudinaryUpload('pubweb/gallery');
-        if (sig.return_code !== 'SUCCESS') {
-          throw new Error(sig.message || 'Failed to get upload signature');
+        // Store the file on our server, then record it in the gallery
+        const stored = await uploadMediaImage(file, 'gallery');
+        if (stored.return_code !== 'SUCCESS' || !stored.storage_path) {
+          toast.error(`${file.name}: ${stored.message || 'upload failed'}`);
+          continue;
         }
 
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('api_key', sig.api_key);
-        formData.append('timestamp', sig.timestamp.toString());
-        formData.append('signature', sig.signature);
-        formData.append('folder', sig.folder);
-        if (sig.transformation) {
-          formData.append('transformation', sig.transformation);
-        }
-
-        const response = await fetch(
-          `https://api.cloudinary.com/v1_1/${sig.cloud_name}/image/upload`,
-          { method: 'POST', body: formData }
-        );
-
-        if (!response.ok) throw new Error('Upload failed');
-
-        const data = await response.json();
-
-        const res = await uploadGalleryImage(user.venue_id, data.secure_url, data.public_id);
+        const res = await uploadGalleryImage(user.venue_id, stored.storage_path);
         if (res.return_code === 'SUCCESS') {
           uploaded++;
         } else if (res.return_code === 'SLOT_LIMIT_REACHED') {
@@ -148,8 +132,8 @@ export default function GalleryPage() {
     }
   };
 
-  const handleReplace = async (imageId: string, imageUrl: string, cloudinaryPublicId: string) => {
-    const res = await replaceGalleryImage(parseInt(imageId), imageUrl, cloudinaryPublicId);
+  const handleReplace = async (imageId: string, storagePath: string) => {
+    const res = await replaceGalleryImage(parseInt(imageId), storagePath);
     if (res.return_code === 'SUCCESS') {
       toast.success('Saved!');
       await loadGallery();

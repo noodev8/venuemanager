@@ -181,21 +181,44 @@ export async function deployVenue(venueId: number) {
   return apiCall('/api/venue/deploy_venue', { venue_id: venueId });
 }
 
-// Cloudinary
-export interface CloudinarySignature {
+// Media: images are stored on our own server (see docs/MEDIA.md)
+export const MAX_IMAGE_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+export interface MediaUploadResult {
   return_code: string;
   message?: string;
-  signature: string;
-  timestamp: number;
-  api_key: string;
-  cloud_name: string;
-  folder: string;
-  transformation?: string;
+  storage_path?: string;
+  url?: string;
 }
 
-export async function signCloudinaryUpload(folder: string): Promise<CloudinarySignature> {
-  const res = await apiCall('/api/cloudinary/sign_upload', { folder });
-  return res as unknown as CloudinarySignature;
+/**
+ * Upload an image file to our server. Returns its storage_path, which is
+ * then passed to the gallery or menu-image route that records it.
+ * Sent as a form upload, so it doesn't go through apiCall (which sends JSON).
+ */
+export async function uploadMediaImage(
+  file: File,
+  kind: 'gallery' | 'menus'
+): Promise<MediaUploadResult> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+  const formData = new FormData();
+  formData.append('kind', kind);
+  formData.append('file', file);
+
+  try {
+    const response = await fetch(`${API_URL}/api/media/upload_image`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    });
+    return await response.json();
+  } catch (error) {
+    console.error('Media upload failed:', error);
+    return {
+      return_code: 'NETWORK_ERROR',
+      message: 'Network error - please check your connection',
+    };
+  }
 }
 
 // Gallery
@@ -203,16 +226,10 @@ export async function getGallery(venueId: number) {
   return apiCall<{ images: GalleryImage[] }>('/api/gallery/get_gallery', { venue_id: venueId });
 }
 
-export async function uploadGalleryImage(
-  venueId: number,
-  imageUrl: string,
-  cloudinaryPublicId: string,
-  caption?: string
-) {
+export async function uploadGalleryImage(venueId: number, storagePath: string, caption?: string) {
   return apiCall<{ image_id: number; sortOrder: number }>('/api/gallery/upload_image', {
     venue_id: venueId,
-    image_url: imageUrl,
-    cloudinary_public_id: cloudinaryPublicId,
+    storage_path: storagePath,
     caption,
   });
 }
@@ -225,15 +242,10 @@ export async function deleteGalleryImage(imageId: number) {
   return apiCall('/api/gallery/delete_image', { image_id: imageId });
 }
 
-export async function replaceGalleryImage(
-  imageId: number,
-  imageUrl: string,
-  cloudinaryPublicId: string
-) {
+export async function replaceGalleryImage(imageId: number, storagePath: string) {
   return apiCall('/api/gallery/replace_image', {
     image_id: imageId,
-    image_url: imageUrl,
-    cloudinary_public_id: cloudinaryPublicId,
+    storage_path: storagePath,
   });
 }
 
@@ -245,15 +257,10 @@ export async function reorderGallery(
 }
 
 // Menu Images
-export async function uploadMenuImage(
-  menuId: number,
-  imageUrl: string,
-  cloudinaryPublicId: string
-) {
+export async function uploadMenuImage(menuId: number, storagePath: string) {
   return apiCall<{ image_id: number; sortOrder: number }>('/api/menu-images/upload_image', {
     menu_id: menuId,
-    image_url: imageUrl,
-    cloudinary_public_id: cloudinaryPublicId,
+    storage_path: storagePath,
   });
 }
 
@@ -261,15 +268,10 @@ export async function deleteMenuImage(imageId: number) {
   return apiCall('/api/menu-images/delete_image', { image_id: imageId });
 }
 
-export async function replaceMenuImage(
-  imageId: number,
-  imageUrl: string,
-  cloudinaryPublicId: string
-) {
+export async function replaceMenuImage(imageId: number, storagePath: string) {
   return apiCall('/api/menu-images/replace_image', {
     image_id: imageId,
-    image_url: imageUrl,
-    cloudinary_public_id: cloudinaryPublicId,
+    storage_path: storagePath,
   });
 }
 
@@ -345,7 +347,7 @@ export interface SpecialClosure {
 export interface MenuImage {
   id: string;
   imageUrl: string;
-  cloudinaryPublicId: string;
+  cloudinaryPublicId: string | null; // null for images stored on our server
   sortOrder: number;
 }
 
@@ -461,7 +463,7 @@ export interface PageSection {
 export interface GalleryImage {
   id: string;
   imageUrl: string;
-  cloudinaryPublicId: string;
+  cloudinaryPublicId: string | null; // null for images stored on our server
   caption: string;
   sortOrder: number;
 }

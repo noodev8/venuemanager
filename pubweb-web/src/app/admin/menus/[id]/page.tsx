@@ -9,7 +9,8 @@ import {
   uploadMenuImage,
   deleteMenuImage,
   reorderMenuImages,
-  signCloudinaryUpload,
+  uploadMediaImage,
+  MAX_IMAGE_UPLOAD_BYTES,
   Menu,
   MenuImage,
 } from '@/lib/api';
@@ -75,31 +76,6 @@ export default function MenuEditPage() {
     setIsSaving(false);
   };
 
-  const uploadToCloudinary = async (file: File) => {
-    const sig = await signCloudinaryUpload('pubweb/menus');
-    if (sig.return_code !== 'SUCCESS') {
-      throw new Error(sig.message || 'Failed to get upload signature');
-    }
-
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('api_key', sig.api_key);
-    formData.append('timestamp', sig.timestamp.toString());
-    formData.append('signature', sig.signature);
-    formData.append('folder', sig.folder);
-    if (sig.transformation) {
-      formData.append('transformation', sig.transformation);
-    }
-
-    const response = await fetch(
-      `https://api.cloudinary.com/v1_1/${sig.cloud_name}/image/upload`,
-      { method: 'POST', body: formData }
-    );
-
-    if (!response.ok) throw new Error('Upload failed');
-    return await response.json();
-  };
-
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -111,8 +87,8 @@ export default function MenuEditPage() {
         toast.error(`${file.name}: must be JPG, PNG, or WebP`);
         continue;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error(`${file.name}: must be less than 5MB`);
+      if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+        toast.error(`${file.name}: must be 10MB or smaller`);
         continue;
       }
       validFiles.push(file);
@@ -133,8 +109,14 @@ export default function MenuEditPage() {
     try {
       let uploaded = 0;
       for (const file of validFiles) {
-        const data = await uploadToCloudinary(file);
-        const res = await uploadMenuImage(menuId, data.secure_url, data.public_id);
+        // Store the file on our server, then record it on this menu
+        const stored = await uploadMediaImage(file, 'menus');
+        if (stored.return_code !== 'SUCCESS' || !stored.storage_path) {
+          toast.error(`${file.name}: ${stored.message || 'upload failed'}`);
+          continue;
+        }
+
+        const res = await uploadMenuImage(menuId, stored.storage_path);
         if (res.return_code === 'SUCCESS') {
           uploaded++;
         } else if (res.return_code === 'SLOT_LIMIT_REACHED') {

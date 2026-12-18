@@ -21,14 +21,14 @@ import {
   Loader2,
   Camera,
 } from 'lucide-react';
-import { GalleryImage, signCloudinaryUpload } from '@/lib/api';
+import { GalleryImage, uploadMediaImage, MAX_IMAGE_UPLOAD_BYTES } from '@/lib/api';
 
 interface GallerySlotProps {
   image?: GalleryImage;
   index: number;
   totalImages: number;
-  onUpload?: (imageUrl: string, cloudinaryPublicId: string) => Promise<void>;
-  onReplace: (imageId: string, imageUrl: string, cloudinaryPublicId: string) => Promise<void>;
+  onUpload?: (storagePath: string) => Promise<void>;
+  onReplace: (imageId: string, storagePath: string) => Promise<void>;
   onDelete: (imageId: string) => Promise<void>;
   onCaptionChange: (imageId: string, caption: string) => void;
   onMoveUp: (index: number) => void;
@@ -63,56 +63,32 @@ export function GallerySlot({
       return;
     }
 
-    // Validate file size (max 5MB — web images don't need to be larger)
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Image must be less than 5MB');
+    // Validate file size (the server also checks, and shrinks what it keeps)
+    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+      alert('Image must be 10MB or smaller');
       return;
     }
 
     setIsUploading(true);
 
     try {
-      // Get a signed upload signature from our server
-      const sig = await signCloudinaryUpload('pubweb/gallery');
-      if (sig.return_code !== 'SUCCESS') {
-        throw new Error(sig.message || 'Failed to get upload signature');
+      // Store the file on our server
+      const stored = await uploadMediaImage(file, 'gallery');
+      if (stored.return_code !== 'SUCCESS' || !stored.storage_path) {
+        throw new Error(stored.message || 'Upload failed');
       }
-
-      // Upload to Cloudinary using signed parameters
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('api_key', sig.api_key);
-      formData.append('timestamp', sig.timestamp.toString());
-      formData.append('signature', sig.signature);
-      formData.append('folder', sig.folder);
-      if (sig.transformation) {
-        formData.append('transformation', sig.transformation);
-      }
-
-      const response = await fetch(
-        `https://api.cloudinary.com/v1_1/${sig.cloud_name}/image/upload`,
-        {
-          method: 'POST',
-          body: formData,
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const data = await response.json();
 
       if (image) {
         // Replace existing image
-        await onReplace(image.id, data.secure_url, data.public_id);
+        await onReplace(image.id, stored.storage_path);
       } else if (onUpload) {
         // Upload new image
-        await onUpload(data.secure_url, data.public_id);
+        await onUpload(stored.storage_path);
       }
     } catch (error) {
       console.error('Upload error:', error);
-      alert('Failed to upload image. Please try again.');
+      // Show the server's reason (e.g. storage full) when there is one
+      alert(error instanceof Error && error.message ? error.message : 'Failed to upload image. Please try again.');
     } finally {
       setIsUploading(false);
       // Clear the input so the same file can be selected again
