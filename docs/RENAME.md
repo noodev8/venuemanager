@@ -27,12 +27,27 @@ already says "Venue Manager".
 
 ## 0. Checks before the sitting (VPS, read-only)
 
-- [ ] How `pubweb_user`'s password is stored
-      (`SELECT rolpassword LIKE 'SCRAM%' FROM pg_authid WHERE rolname='pubweb_user';`).
-      SCRAM survives a rename; MD5 is cleared and must be set again right after.
-- [ ] Everything on the VPS that names pubweb: `pg_backup.sh`, the bcweb backup
-      monitor, crontab, nginx sites, pm2 list/startup, other `.env` files,
-      log rotation. Report the list; change nothing yet.
+- [x] `pubweb_user`'s password is SCRAM: survives the rename. PostgreSQL 16.16.
+      DB owner is `postgres`. No open connections (the pool connects on demand) (2026-12-18)
+- [x] Everything on the VPS that names pubweb, reported by VPS (2026-12-18):
+      - **`/etc/postgresql/16/main/pg_hba.conf:137`** `host pubweb pubweb_user 0.0.0.0/0 md5`.
+        The API (and Windows) connect by public IP, so only this line lets them in.
+        Must be renamed + postgres reloaded in step 2, before the API starts.
+      - `/apps/scripts/db-maint/pg_backup.sh`: line 37 DATABASES "pubweb" (dump file
+        names follow), 104 MEDIA_DIR, 105-106 Drive folders, comments/messages; also
+        `db-maint/README.md:41-45`. Crontab path has no pubweb in it.
+      - bcweb backup monitor: nothing pubweb-specific (reads the OK/FAILED log row).
+      - nginx `/etc/nginx/sites-available/pubweb.noodev8.com` (+ sites-enabled link):
+        server_name ×2, `/media/` alias, cert paths, host redirect. Certbot renewal
+        `/etc/letsencrypt/renewal/pubweb.noodev8.com.conf`.
+      - pm2 `pubweb-prod` (id 4), cwd `/apps/production/pubweb-server`; in `dump.pm2`;
+        startup via `pm2-root.service`. No ecosystem file.
+      - Production `.env`: DB_NAME, DB_USER, MEDIA_ROOT, MEDIA_BASE_URL.
+      - `/root/server-rebuild/README.md` (lines 17, 66, 90-93, 120) and its `snapshot/`
+        (the backup's snapshot step refreshes it; README needs a manual edit).
+      - Cloudinary folder names `pubweb/gallery`, `pubweb/menus` in the Cloudinary code:
+        real paths in old URLs; they go with the January Cloudinary clean-up.
+      - No other app uses the pubweb DB or domain. `/root/*bak*` leftovers: no action.
 
 ## 1. Prepare (no downtime)
 
@@ -46,14 +61,16 @@ already says "Venue Manager".
 
 - [ ] Database backup (existing method), then `pm2 stop pubweb-prod`.
 - [ ] `ALTER DATABASE pubweb RENAME TO venuemanager;`
-      `ALTER ROLE pubweb_user RENAME TO venuemanager_user;`
-      (reset its password if it was MD5).
+      `ALTER ROLE pubweb_user RENAME TO venuemanager_user;` (SCRAM: password kept).
+- [ ] `pg_hba.conf:137` → `host venuemanager venuemanager_user 0.0.0.0/0 md5`;
+      `systemctl reload postgresql`. Must happen before the API starts.
 - [ ] Move `/apps/pubweb`, `/apps/production/pubweb-server`, `/apps/media/pubweb`
       to the new names. Point the clone's git remote at `noodev8/venuemanager`.
 - [ ] `.env`: `DB_NAME`, `DB_USER`, `MEDIA_ROOT=/apps/media/venuemanager`,
       `MEDIA_BASE_URL=https://venuemanager.noodev8.com/media`.
 - [ ] nginx: `/media/` alias → `/apps/media/venuemanager/`; reload.
-- [ ] Backup script: database name and media path; rename the Drive folders.
+- [ ] `pg_backup.sh` (DATABASES, MEDIA_DIR, Drive folders, messages) and
+      `db-maint/README.md`; rename the Drive folders. `/root/server-rebuild/README.md`.
 - [ ] `pm2 delete pubweb-prod`, start as `venuemanager-prod`, `pm2 save`,
       refresh startup. Check the API on both names.
 
@@ -63,6 +80,7 @@ already says "Venue Manager".
 - [ ] Windows: rename the folder and subfolders; update the git remote, package
       names, docs, comments, CLAUDE.md, `.vercelignore`, `deploy.txt`; move
       Claude's memory to the new project path. Site repos: comments.
+      Windows `.env`: DB_NAME, DB_USER (Windows connects to production too).
 - [ ] Andreas, Vercel: admin Root Directory → `venuemanager-web`; API address
       variable for the admin and both sites → `https://venuemanager.noodev8.com`.
 - [ ] Windows: push.
@@ -77,9 +95,10 @@ already says "Venue Manager".
 
 ## 5. Remove the old name
 
-- [ ] Remove `pubweb.noodev8.com` from nginx, DNS and every `remotePatterns`.
+- [ ] Remove `pubweb.noodev8.com` from nginx, DNS and every `remotePatterns`;
+      `certbot delete --cert-name pubweb.noodev8.com`.
 - [ ] `git grep -i pubweb` in all three repos returns nothing (MEDIA.md and this
-      file excepted, as history).
+      file excepted, as history; the Cloudinary code until the January clean-up).
 - [ ] Delete pre-rename backups after a week.
 
 **Undo, up to step 3:** rename back. The old domain keeps working until step 5.
