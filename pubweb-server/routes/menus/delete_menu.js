@@ -30,7 +30,7 @@ const express = require('express');
 const router = express.Router();
 const { query } = require('../../database');
 const { verifyToken } = require('../../middleware/auth');
-const { deleteImage } = require('../../utils/cloudinary');
+const { releaseImage } = require('../../utils/media');
 
 router.post('/delete_menu', verifyToken, async (req, res) => {
 
@@ -64,32 +64,26 @@ router.post('/delete_menu', verifyToken, async (req, res) => {
       });
     }
 
-    // Clean up menu_images from Cloudinary before deleting from database.
-    // CASCADE delete will remove menu_images rows, so we need to fetch them first.
-    // Delete failures are logged but don't block the menu deletion —
-    // the cleanup script can catch any orphans later.
+    // CASCADE will remove this menu's menu_images rows, so note their files first
     const menuImages = await query(
-      'SELECT cloudinary_public_id FROM menu_images WHERE menu_id = $1',
+      'SELECT storage_path, cloudinary_public_id FROM menu_images WHERE menu_id = $1',
       [menu_id]
     );
-    for (const img of menuImages.rows) {
-      if (img.cloudinary_public_id) {
-        // Only delete from Cloudinary if no other rows reference this asset
-        const refCount = await query(
-          'SELECT COUNT(*) as count FROM menu_images WHERE cloudinary_public_id = $1 AND menu_id != $2',
-          [img.cloudinary_public_id, menu_id]
-        );
-        if (parseInt(refCount.rows[0].count, 10) === 0) {
-          const result = await deleteImage(img.cloudinary_public_id);
-          if (!result.success) {
-            console.warn('Cloudinary delete warning (menu image):', result.error);
-          }
-        }
-      }
-    }
 
     // Delete menu (CASCADE will delete sections, items, and menu_images)
     await query('DELETE FROM menus WHERE id = $1', [menu_id]);
+
+    // Then remove each file no other row still uses. A file that can't be
+    // removed is logged and left; the menu stays deleted.
+    for (const img of menuImages.rows) {
+      await releaseImage(img, async (column, value) => {
+        const refCount = await query(
+          `SELECT COUNT(*) as count FROM menu_images WHERE ${column} = $1`,
+          [value]
+        );
+        return parseInt(refCount.rows[0].count, 10);
+      });
+    }
 
     return res.json({
       return_code: 'SUCCESS',

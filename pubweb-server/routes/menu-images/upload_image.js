@@ -9,9 +9,11 @@ Purpose: Adds a new menu page image. Requires authentication.
 Request Payload:
 {
   "menu_id": 1,                       // integer, required
-  "image_url": "https://...",          // string, required
-  "cloudinary_public_id": "pubweb/..."// string, required
+  "storage_path": "venue-1/menus/...webp" // string, required (from /api/media/upload_image)
 }
+Old form, accepted until every venue has moved off Cloudinary:
+  "image_url" + "cloudinary_public_id" instead of "storage_path"
+
 
 Success Response:
 {
@@ -23,6 +25,7 @@ Success Response:
 Return Codes:
 "SUCCESS"
 "MISSING_FIELDS"
+"INVALID_STORAGE_PATH"
 "FORBIDDEN"
 "MENU_NOT_FOUND"
 "SLOT_LIMIT_REACHED"
@@ -34,6 +37,7 @@ const express = require('express');
 const router = express.Router();
 const { query } = require('../../database');
 const { verifyToken } = require('../../middleware/auth');
+const { readImageSource, deleteFile } = require('../../utils/media');
 
 const MAX_MENU_IMAGES = 10;
 
@@ -41,13 +45,13 @@ const MAX_MENU_IMAGES = 10;
 router.post('/upload_image', verifyToken, async (req, res) => {
 
   try {
-    const { menu_id, image_url, cloudinary_public_id } = req.body;
+    const { menu_id } = req.body;
 
     // Validate required fields
-    if (!menu_id || !image_url || !cloudinary_public_id) {
+    if (!menu_id) {
       return res.json({
         return_code: 'MISSING_FIELDS',
-        message: 'menu_id, image_url, and cloudinary_public_id are required'
+        message: 'menu_id is required'
       });
     }
 
@@ -70,6 +74,13 @@ router.post('/upload_image', verifyToken, async (req, res) => {
       });
     }
 
+    // Which image is being added: our own stored file, or (old form) Cloudinary
+    const source = readImageSource(req.body, menu.venue_id);
+    if (!source.ok) {
+      return res.json({ return_code: source.code, message: source.message });
+    }
+    const { storage_path, image_url, cloudinary_public_id } = source.values;
+
     // Check current image count
     const countResult = await query(
       'SELECT COUNT(*) as count FROM menu_images WHERE menu_id = $1',
@@ -78,6 +89,8 @@ router.post('/upload_image', verifyToken, async (req, res) => {
     const currentCount = parseInt(countResult.rows[0].count, 10);
 
     if (currentCount >= MAX_MENU_IMAGES) {
+      // The file was already stored: remove it so it doesn't sit unused
+      if (storage_path) await deleteFile(storage_path);
       return res.json({
         return_code: 'SLOT_LIMIT_REACHED',
         message: `Maximum of ${MAX_MENU_IMAGES} menu images allowed`
@@ -92,10 +105,10 @@ router.post('/upload_image', verifyToken, async (req, res) => {
 
     // Insert the new image at position 0
     const result = await query(
-      `INSERT INTO menu_images (menu_id, image_url, cloudinary_public_id, sort_order)
-       VALUES ($1, $2, $3, 0)
+      `INSERT INTO menu_images (menu_id, image_url, cloudinary_public_id, storage_path, sort_order)
+       VALUES ($1, $2, $3, $4, 0)
        RETURNING id`,
-      [menu_id, image_url, cloudinary_public_id]
+      [menu_id, image_url, cloudinary_public_id, storage_path]
     );
 
     return res.json({

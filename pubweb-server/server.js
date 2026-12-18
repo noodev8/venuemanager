@@ -124,9 +124,24 @@ const updatePageRoute = require('./routes/pages/update_page');
 app.use('/api/pages', getPageRoute);
 app.use('/api/pages', updatePageRoute);
 
-// Cloudinary routes
+// Cloudinary routes (old upload flow, kept until every venue has moved — see docs/MEDIA.md)
 const signUploadRoute = require('./routes/cloudinary/sign_upload');
 app.use('/api/cloudinary', signUploadRoute);
+
+// Media routes (images stored on our own disk)
+const uploadMediaRoute = require('./routes/media/upload_image');
+app.use('/api/media', uploadMediaRoute);
+
+// Serve stored media. In production nginx serves /media/ itself and this
+// is never reached; it lets local development work without nginx.
+if (config.media.root) {
+  app.use('/media', express.static(config.media.root, {
+    index: false,
+    dotfiles: 'deny',
+    immutable: true,
+    maxAge: '365d'
+  }));
+}
 
 // Menu image routes
 const uploadMenuImageRoute = require('./routes/menu-images/upload_image');

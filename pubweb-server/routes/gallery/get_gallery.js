@@ -20,7 +20,7 @@ Success Response:
   "images": [
     {
       "id": "1",
-      "imageUrl": "https://res.cloudinary.com/...",
+      "imageUrl": "https://pubweb.noodev8.com/media/venue-1/gallery/...webp", // or an old Cloudinary URL
       "cloudinaryPublicId": "pubweb/gallery/abc123",
       "caption": "Mother's Day Special",
       "sortOrder": 0
@@ -40,6 +40,7 @@ Return Codes:
 const express = require('express');
 const router = express.Router();
 const { query } = require('../../database');
+const { imageUrl } = require('../../utils/media');
 
 
 router.post('/get_gallery', async (req, res) => {
@@ -77,7 +78,7 @@ router.post('/get_gallery', async (req, res) => {
     let result;
     if (limit != null) {
       result = await query(
-        `SELECT id, image_url, cloudinary_public_id, caption, sort_order
+        `SELECT id, image_url, cloudinary_public_id, storage_path, caption, sort_order
          FROM gallery_images
          WHERE venue_id = $1
          ORDER BY sort_order ASC, id ASC
@@ -86,7 +87,7 @@ router.post('/get_gallery', async (req, res) => {
       );
     } else {
       result = await query(
-        `SELECT id, image_url, cloudinary_public_id, caption, sort_order
+        `SELECT id, image_url, cloudinary_public_id, storage_path, caption, sort_order
          FROM gallery_images
          WHERE venue_id = $1
          ORDER BY sort_order ASC, id ASC`,
@@ -96,7 +97,7 @@ router.post('/get_gallery', async (req, res) => {
 
     const images = result.rows.map(row => ({
       id: String(row.id),
-      imageUrl: row.image_url,
+      imageUrl: imageUrl(row),
       cloudinaryPublicId: row.cloudinary_public_id,
       caption: row.caption || '',
       sortOrder: row.sort_order

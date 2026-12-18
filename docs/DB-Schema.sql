@@ -214,11 +214,13 @@ ALTER SEQUENCE public.awards_id_seq OWNED BY public.awards.id;
 CREATE TABLE public.gallery_images (
     id integer NOT NULL,
     venue_id integer NOT NULL,
-    image_url character varying(500) NOT NULL,
-    cloudinary_public_id character varying(255) NOT NULL,
+    image_url character varying(500),                -- old: Cloudinary URL (see docs/MEDIA.md)
+    cloudinary_public_id character varying(255),     -- old: Cloudinary id
     caption character varying(150),
     sort_order integer DEFAULT 0,
-    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    storage_path character varying(255),             -- our own file, relative to MEDIA_ROOT
+    CONSTRAINT gallery_images_has_file CHECK (storage_path IS NOT NULL OR image_url IS NOT NULL)
 );
 
 
@@ -257,10 +259,12 @@ ALTER SEQUENCE public.gallery_images_id_seq OWNED BY public.gallery_images.id;
 CREATE TABLE public.menu_images (
     id integer NOT NULL,
     menu_id integer NOT NULL,
-    image_url character varying(500) NOT NULL,
-    cloudinary_public_id character varying(255) NOT NULL,
+    image_url character varying(500),                -- old: Cloudinary URL (see docs/MEDIA.md)
+    cloudinary_public_id character varying(255),     -- old: Cloudinary id
     sort_order integer DEFAULT 0,
-    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    storage_path character varying(255),             -- our own file, relative to MEDIA_ROOT
+    CONSTRAINT menu_images_has_file CHECK (storage_path IS NOT NULL OR image_url IS NOT NULL)
 );
 
 

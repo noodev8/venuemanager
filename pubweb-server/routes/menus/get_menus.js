@@ -74,6 +74,7 @@ Return Codes:
 const express = require('express');
 const router = express.Router();
 const { query } = require('../../database');
+const { imageUrl } = require('../../utils/media');
 
 router.post('/get_menus', async (req, res) => {
 
@@ -122,7 +123,7 @@ router.post('/get_menus', async (req, res) => {
 
     // Fetch menu images separately (simpler than adding another JOIN dimension)
     const menuImagesResult = await query(
-      `SELECT mi.id, mi.menu_id, mi.image_url, mi.cloudinary_public_id, mi.sort_order
+      `SELECT mi.id, mi.menu_id, mi.image_url, mi.cloudinary_public_id, mi.storage_path, mi.sort_order
        FROM menu_images mi
        JOIN menus m ON m.id = mi.menu_id
        WHERE m.venue_id = $1
@@ -138,7 +139,7 @@ router.post('/get_menus', async (req, res) => {
       }
       imagesByMenu.get(row.menu_id).push({
         id: row.id.toString(),
-        imageUrl: row.image_url,
+        imageUrl: imageUrl(row),
         cloudinaryPublicId: row.cloudinary_public_id,
         sortOrder: row.sort_order
       });

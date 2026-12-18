@@ -12,6 +12,7 @@ const EXCLUDED_PATTERNS = [
   '/login',
   '/deploy_venue',
   '/sign_upload',
+  '/api/media/', // storing a file isn't a content change; recording it is
   '/health',
   '/get_publish_status',
 ];

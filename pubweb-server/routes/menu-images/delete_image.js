@@ -3,7 +3,7 @@
 API Route: delete_image (menu images)
 =======================================================================
 Method: POST
-Purpose: Deletes a menu image from DB and Cloudinary. Requires authentication.
+Purpose: Deletes a menu image from the DB and removes its file. Requires authentication.
 =======================================================================
 Request Payload:
 {
@@ -29,7 +29,7 @@ const express = require('express');
 const router = express.Router();
 const { query } = require('../../database');
 const { verifyToken } = require('../../middleware/auth');
-const { deleteImage } = require('../../utils/cloudinary');
+const { releaseImage } = require('../../utils/media');
 
 
 router.post('/delete_image', verifyToken, async (req, res) => {
@@ -47,7 +47,7 @@ router.post('/delete_image', verifyToken, async (req, res) => {
 
     // Check image exists and get menu's venue_id
     const imageCheck = await query(
-      `SELECT mi.id, mi.cloudinary_public_id, m.venue_id
+      `SELECT mi.id, mi.storage_path, mi.cloudinary_public_id, m.venue_id
        FROM menu_images mi
        JOIN menus m ON m.id = mi.menu_id
        WHERE mi.id = $1`,
@@ -73,17 +73,14 @@ router.post('/delete_image', verifyToken, async (req, res) => {
     // Delete from database
     await query('DELETE FROM menu_images WHERE id = $1', [image_id]);
 
-    // Only delete from Cloudinary if no other rows reference the same asset
-    const refCount = await query(
-      'SELECT COUNT(*) as count FROM menu_images WHERE cloudinary_public_id = $1',
-      [image.cloudinary_public_id]
-    );
-    if (parseInt(refCount.rows[0].count, 10) === 0) {
-      const cloudinaryResult = await deleteImage(image.cloudinary_public_id);
-      if (!cloudinaryResult.success) {
-        console.warn('Cloudinary delete warning (menu image):', cloudinaryResult.error);
-      }
-    }
+    // Remove the file once no other row uses it
+    await releaseImage(image, async (column, value) => {
+      const refCount = await query(
+        `SELECT COUNT(*) as count FROM menu_images WHERE ${column} = $1`,
+        [value]
+      );
+      return parseInt(refCount.rows[0].count, 10);
+    });
 
     return res.json({
       return_code: 'SUCCESS',

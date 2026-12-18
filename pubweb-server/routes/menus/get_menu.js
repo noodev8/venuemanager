@@ -79,6 +79,7 @@ Return Codes:
 const express = require('express');
 const router = express.Router();
 const { query } = require('../../database');
+const { imageUrl } = require('../../utils/media');
 
 router.post('/get_menu', async (req, res) => {
 
@@ -127,7 +128,7 @@ router.post('/get_menu', async (req, res) => {
 
     // Fetch menu images
     const menuImagesResult = await query(
-      `SELECT id, image_url, cloudinary_public_id, sort_order
+      `SELECT id, image_url, cloudinary_public_id, storage_path, sort_order
        FROM menu_images
        WHERE menu_id = $1
        ORDER BY sort_order`,
@@ -135,7 +136,7 @@ router.post('/get_menu', async (req, res) => {
     );
     const menuImages = menuImagesResult.rows.map(row => ({
       id: row.id.toString(),
-      imageUrl: row.image_url,
+      imageUrl: imageUrl(row),
       cloudinaryPublicId: row.cloudinary_public_id,
       sortOrder: row.sort_order
     }));

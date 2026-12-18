@@ -3,7 +3,7 @@
 API Route: delete_image
 =======================================================================
 Method: POST
-Purpose: Deletes a gallery image from DB and Cloudinary. Requires authentication.
+Purpose: Deletes a gallery image from the DB and removes its file. Requires authentication.
 =======================================================================
 Request Payload:
 {
@@ -29,7 +29,7 @@ const express = require('express');
 const router = express.Router();
 const { query } = require('../../database');
 const { verifyToken } = require('../../middleware/auth');
-const { deleteImage } = require('../../utils/cloudinary');
+const { releaseImage } = require('../../utils/media');
 
 
 router.post('/delete_image', verifyToken, async (req, res) => {
@@ -45,9 +45,9 @@ router.post('/delete_image', verifyToken, async (req, res) => {
       });
     }
 
-    // Check image exists and get venue_id and cloudinary_public_id
+    // Check image exists and get venue_id and the file's details
     const imageCheck = await query(
-      'SELECT id, venue_id, cloudinary_public_id FROM gallery_images WHERE id = $1',
+      'SELECT id, venue_id, storage_path, cloudinary_public_id FROM gallery_images WHERE id = $1',
       [image_id]
     );
     if (imageCheck.rows.length === 0) {
@@ -70,17 +70,14 @@ router.post('/delete_image', verifyToken, async (req, res) => {
     // Delete from database
     await query('DELETE FROM gallery_images WHERE id = $1', [image_id]);
 
-    // Only delete from Cloudinary if no other rows reference the same asset
-    const refCount = await query(
-      'SELECT COUNT(*) as count FROM gallery_images WHERE cloudinary_public_id = $1',
-      [image.cloudinary_public_id]
-    );
-    if (parseInt(refCount.rows[0].count, 10) === 0) {
-      const cloudinaryResult = await deleteImage(image.cloudinary_public_id);
-      if (!cloudinaryResult.success) {
-        console.warn('Cloudinary delete warning:', cloudinaryResult.error);
-      }
-    }
+    // Remove the file once no other row uses it
+    await releaseImage(image, async (column, value) => {
+      const refCount = await query(
+        `SELECT COUNT(*) as count FROM gallery_images WHERE ${column} = $1`,
+        [value]
+      );
+      return parseInt(refCount.rows[0].count, 10);
+    });
 
     return res.json({
       return_code: 'SUCCESS',

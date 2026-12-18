@@ -13,6 +13,7 @@ module.exports = [
         require: 'readonly',
         __dirname: 'readonly',
         exports: 'readonly',
+        fetch: 'readonly', // built into Node 18+
       },
     },
     rules: {

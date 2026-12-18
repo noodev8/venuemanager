@@ -28,5 +28,13 @@ module.exports = {
   // Server configuration
   server: {
     port: parseInt(process.env.PORT) || 3001
+  },
+
+  // Media storage (see docs/MEDIA.md)
+  // root:    folder on disk holding venue-<id>/... files
+  // baseUrl: public URL that serves that folder (nginx in production)
+  media: {
+    root: process.env.MEDIA_ROOT,
+    baseUrl: (process.env.MEDIA_BASE_URL || '').replace(/\/+$/, '')
   }
 };
