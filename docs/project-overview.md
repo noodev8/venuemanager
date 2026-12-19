@@ -1,6 +1,7 @@
-# Online Front Door
+# Venue Manager
 
-Website platform for local businesses — pubs, cafes, salons, trades, and more. Modern websites with self-service content management.
+The platform behind Brookfield Web's customer websites: one API and admin that lets local businesses
+(pubs, cafes, salons, trades and more) update their own site content.
 
 ## Structure
 

@@ -17,6 +17,12 @@ Always on for every venue: weekly opening hours, and venue name, address, phone 
   `VENUE_ID=5`, but venue 5 was removed from the database on 2026-12-18. Give it a new venue row
   (and a row here) if it is connected again.
 
+## Our own sites
+
+- **Brookfield Web** (`D:\projects\websites\brookfieldweb`, repo `noodev8/brookfieldweb`): our own
+  marketing site. Plain HTML, CSS and JS, with no venue row; it doesn't read from Venue Manager yet.
+  Its portfolio images are of the Nags Head site, so update them when that site changes.
+
 ## Known gaps (2026-12-19)
 
 - Nags Head: the site doesn't show TripAdvisor, so it is off in its admin.

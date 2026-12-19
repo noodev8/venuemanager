@@ -13,8 +13,9 @@
 
 ## Project Context
 
-- **Product:** Online Front Door (onlinefrontdoor.co.uk), a managed online presence for local businesses. Parent company: Noodev8 (noodev8.com)
-- **Start here:** `docs/STATUS.md` for pipeline and next actions, `docs/SALES_PROCESS.md`, `docs/BUSINESS_PLAN.md` (pricing)
+- **This repo:** Venue Manager, the platform (API and admin) behind Brookfield Web's customer websites. Parent company: Noodev8 (noodev8.com)
+- **Business docs** (plan, pricing, sales, pipeline) live in the Brookfield Web project (`D:\projects\websites\brookfieldweb`), not here
+- **Start here:** `docs/SITES.md` for which sites use the platform, `docs/new-site-setup/checklist.md` to add one
 
 ## Code
 
