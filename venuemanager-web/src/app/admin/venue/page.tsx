@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { Save } from 'lucide-react';
+import { useUnsavedChanges, UnsavedBar } from '@/lib/unsaved-changes';
 
 export default function VenuePage() {
   const { user } = useAuth();
@@ -17,6 +18,10 @@ export default function VenuePage() {
   const [venue, setVenue] = useState<Venue | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  // Venue as last loaded or saved, to tell when there are unsaved edits
+  const [savedJson, setSavedJson] = useState('');
+  const isDirty = venue !== null && JSON.stringify(venue) !== savedJson;
+  useUnsavedChanges(isDirty);
 
   // Load on open; ignore the answer if the user changed meanwhile
   useEffect(() => {
@@ -26,6 +31,7 @@ export default function VenuePage() {
       if (cancelled) return;
       if (res.return_code === 'SUCCESS' && res.venue) {
         setVenue(res.venue as unknown as Venue);
+        setSavedJson(JSON.stringify(res.venue));
       }
       setIsLoading(false);
     });
@@ -46,6 +52,7 @@ export default function VenuePage() {
     });
 
     if (res.return_code === 'SUCCESS') {
+      setSavedJson(JSON.stringify(venue));
       toast.success('Saved!');
     } else {
       toast.error(res.message || 'Failed to save venue info');
@@ -177,6 +184,8 @@ export default function VenuePage() {
             <div className="space-y-2">
               <Label>Phone</Label>
               <Input
+                type="tel"
+                autoComplete="off"
                 value={venue.contact.phone}
                 onChange={(e) =>
                   setVenue({
@@ -229,6 +238,8 @@ export default function VenuePage() {
                 <div className="space-y-2">
                   <Label>Facebook</Label>
                   <Input
+                    type="url"
+                    autoCapitalize="none"
                     value={venue.social.facebook || ''}
                     onChange={(e) =>
                       setVenue({
@@ -244,6 +255,8 @@ export default function VenuePage() {
                 <div className="space-y-2">
                   <Label>Instagram</Label>
                   <Input
+                    type="url"
+                    autoCapitalize="none"
                     value={venue.social.instagram || ''}
                     onChange={(e) =>
                       setVenue({
@@ -259,6 +272,8 @@ export default function VenuePage() {
                 <div className="space-y-2">
                   <Label>TripAdvisor</Label>
                   <Input
+                    type="url"
+                    autoCapitalize="none"
                     value={venue.social.tripadvisor || ''}
                     onChange={(e) =>
                       setVenue({
@@ -274,6 +289,8 @@ export default function VenuePage() {
           </Card>
         )}
       </div>
+
+      <UnsavedBar show={isDirty} isSaving={isSaving} onSave={handleSave} />
     </div>
   );
 }

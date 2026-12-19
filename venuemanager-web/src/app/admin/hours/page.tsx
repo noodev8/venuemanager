@@ -11,7 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { Save, Plus, Trash2 } from 'lucide-react';
+import { Save, Plus, Trash2, Copy } from 'lucide-react';
+import { useUnsavedChanges, UnsavedBar } from '@/lib/unsaved-changes';
 
 const DAYS = [
   'monday',
@@ -39,6 +40,10 @@ export default function HoursPage() {
   const [hours, setHours] = useState<OpeningHours | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  // Hours as last loaded or saved, to tell when there are unsaved edits
+  const [savedJson, setSavedJson] = useState('');
+  const isDirty = hours !== null && JSON.stringify(hours) !== savedJson;
+  useUnsavedChanges(isDirty);
 
   // Load on open; ignore the answer if the user changed meanwhile
   useEffect(() => {
@@ -55,11 +60,12 @@ export default function HoursPage() {
         specialNotice: '',
       };
 
-      if (res.return_code === 'SUCCESS' && res.hours && (res.hours as unknown as OpeningHours).regular?.length > 0) {
-        setHours(res.hours as unknown as OpeningHours);
-      } else {
-        setHours(defaultHours);
-      }
+      const loaded =
+        res.return_code === 'SUCCESS' && res.hours && (res.hours as unknown as OpeningHours).regular?.length > 0
+          ? (res.hours as unknown as OpeningHours)
+          : defaultHours;
+      setHours(loaded);
+      setSavedJson(JSON.stringify(loaded));
       setIsLoading(false);
     });
     return () => {
@@ -73,6 +79,7 @@ export default function HoursPage() {
 
     const res = await updateHours(user.venue_id, hours);
     if (res.return_code === 'SUCCESS') {
+      setSavedJson(JSON.stringify(hours));
       toast.success('Saved!');
     } else {
       toast.error(res.message || 'Failed to save hours');
@@ -129,7 +136,7 @@ export default function HoursPage() {
           }
     );
     setHours({ ...hours, regular: newRegular });
-    toast.success('Copied to all days');
+    toast.success(`${DAY_LABELS[sourceDay.day]}'s hours copied to every day. Save to keep them.`);
   };
 
   if (isLoading || !hours) {
@@ -183,20 +190,22 @@ export default function HoursPage() {
             Set the hours for each day of the week
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4 md:space-y-6 px-3 md:px-6">
+        <CardContent className="px-4 md:px-6">
+          <div className="divide-y">
           {hours.regular.map((day, dayIndex) => (
-            <div key={day.day} className="space-y-2 md:space-y-3">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div key={day.day} className="space-y-3 py-4 first:pt-0 last:pb-0">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3 md:gap-4">
-                  <div className="w-20 md:w-24 font-medium text-sm md:text-base">{DAY_LABELS[day.day]}</div>
+                  <div className="w-24 font-medium text-sm md:text-base">{DAY_LABELS[day.day]}</div>
                   <div className="flex items-center gap-2">
                     <Switch
+                      id={`open-${day.day}`}
                       checked={!day.isClosed}
                       onCheckedChange={(open) =>
                         updateDay(dayIndex, { isClosed: !open })
                       }
                     />
-                    <Label className="text-sm">
+                    <Label htmlFor={`open-${day.day}`} className="text-sm">
                       {day.isClosed ? 'Closed' : 'Open'}
                     </Label>
                   </div>
@@ -204,39 +213,44 @@ export default function HoursPage() {
                 <Button
                   variant="ghost"
                   size="sm"
+                  className="h-10 shrink-0 text-muted-foreground"
                   onClick={() => copyToAllDays(dayIndex)}
-                  className="self-end sm:self-auto"
+                  title={`Copy ${DAY_LABELS[day.day]}'s hours to every day`}
                 >
+                  <Copy className="h-4 w-4 mr-1" />
                   Copy to all
                 </Button>
               </div>
 
               {!day.isClosed && (
-                <div className="pl-4 sm:pl-24 md:pl-28 space-y-2">
+                <div className="sm:pl-28 space-y-2">
                   {(day.periods || []).map((period, periodIndex) => (
-                    <div key={periodIndex} className="flex items-center gap-2">
+                    <div key={periodIndex} className="flex items-center gap-1.5 sm:gap-2">
                       <Input
                         type="time"
+                        aria-label={`${DAY_LABELS[day.day]} opens`}
                         value={period.open}
                         onChange={(e) =>
                           updatePeriod(dayIndex, periodIndex, 'open', e.target.value)
                         }
-                        className="w-24 md:w-32"
+                        className="h-11 min-w-0 flex-1 px-2 sm:flex-none sm:w-36 sm:px-3"
                       />
                       <span className="text-muted-foreground text-sm">to</span>
                       <Input
                         type="time"
+                        aria-label={`${DAY_LABELS[day.day]} closes`}
                         value={period.close}
                         onChange={(e) =>
                           updatePeriod(dayIndex, periodIndex, 'close', e.target.value)
                         }
-                        className="w-24 md:w-32"
+                        className="h-11 min-w-0 flex-1 px-2 sm:flex-none sm:w-36 sm:px-3"
                       />
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8"
+                        className="size-10 shrink-0"
                         onClick={() => removePeriod(dayIndex, periodIndex)}
+                        aria-label="Remove these hours"
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
@@ -245,6 +259,7 @@ export default function HoursPage() {
                   <Button
                     variant="outline"
                     size="sm"
+                    className="h-10"
                     onClick={() => addPeriod(dayIndex)}
                   >
                     <Plus className="h-4 w-4 mr-1" />
@@ -254,8 +269,11 @@ export default function HoursPage() {
               )}
             </div>
           ))}
+          </div>
         </CardContent>
       </Card>
+
+      <UnsavedBar show={isDirty} isSaving={isSaving} onSave={handleSave} />
     </div>
   );
 }

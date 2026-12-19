@@ -38,7 +38,6 @@ function MenusPageContent() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newMenu, setNewMenu] = useState({
     name: '',
-    slug: '',
     description: '',
   });
 
@@ -68,16 +67,23 @@ function MenusPageContent() {
   }, [user, applyMenus]);
 
   const handleCreateMenu = async () => {
-    if (!user || !newMenu.name || !newMenu.slug) {
-      toast.error('Name and slug are required');
+    if (!user || !newMenu.name.trim()) {
+      toast.error('Please give the menu a name');
       return;
     }
 
-    const res = await createMenu(user.venue_id, newMenu);
+    // The slug (the menu's web address) comes from the name, made unique
+    // among this venue's menus. Venues never see or type it.
+    const base = generateSlug(newMenu.name) || 'menu';
+    const taken = new Set(menus.map((m) => m.slug));
+    let slug = base;
+    for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+
+    const res = await createMenu(user.venue_id, { ...newMenu, name: newMenu.name.trim(), slug });
     if (res.return_code === 'SUCCESS') {
       toast.success('Menu created');
       setIsCreateOpen(false);
-      setNewMenu({ name: '', slug: '', description: '' });
+      setNewMenu({ name: '', description: '' });
       loadMenus();
     } else {
       toast.error(res.message || 'Failed to create menu');
@@ -161,24 +167,7 @@ function MenusPageContent() {
                   id="name"
                   placeholder="e.g. Lunch Menu"
                   value={newMenu.name}
-                  onChange={(e) => {
-                    setNewMenu({
-                      ...newMenu,
-                      name: e.target.value,
-                      slug: generateSlug(e.target.value),
-                    });
-                  }}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="slug">Slug</Label>
-                <Input
-                  id="slug"
-                  placeholder="e.g. lunch-menu"
-                  value={newMenu.slug}
-                  onChange={(e) =>
-                    setNewMenu({ ...newMenu, slug: e.target.value })
-                  }
+                  onChange={(e) => setNewMenu({ ...newMenu, name: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
@@ -222,37 +211,13 @@ function MenusPageContent() {
           {[...menus].sort((a, b) => a.sortOrder - b.sortOrder).map((menu, index, arr) => (
             <Card key={menu.id} className="relative">
               <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="flex items-center gap-2">
-                      {menu.name}
-                      <Badge variant={menu.isActive ? 'default' : 'secondary'}>
-                        {menu.isActive ? 'Active' : 'Inactive'}
-                      </Badge>
-                    </CardTitle>
-                    <CardDescription>{menu.description}</CardDescription>
-                  </div>
-                  <div className="flex flex-col">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6"
-                      onClick={() => handleMoveMenu(menu.id, 'up')}
-                      disabled={index === 0}
-                    >
-                      <ChevronUp className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6"
-                      onClick={() => handleMoveMenu(menu.id, 'down')}
-                      disabled={index === arr.length - 1}
-                    >
-                      <ChevronDown className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
+                <CardTitle className="flex flex-wrap items-center gap-2">
+                  {menu.name}
+                  <Badge variant={menu.isActive ? 'default' : 'secondary'}>
+                    {menu.isActive ? 'Active' : 'Inactive'}
+                  </Badge>
+                </CardTitle>
+                {menu.description && <CardDescription>{menu.description}</CardDescription>}
               </CardHeader>
               <CardContent>
                 {/* Hidden while using image-based menus
@@ -262,16 +227,45 @@ function MenusPageContent() {
                 </div>
                 */}
                 <div className="flex gap-2">
-                  <Link href={`/admin/menus/${menu.id}`} className="flex-1">
-                    <Button variant="outline" className="w-full">
+                  <Button variant="outline" className="h-10 flex-1" asChild>
+                    <Link href={`/admin/menus/${menu.id}`}>
                       <Edit className="h-4 w-4 mr-2" />
                       Edit
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
+                  {arr.length > 1 && (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="size-10"
+                        onClick={() => handleMoveMenu(menu.id, 'up')}
+                        disabled={index === 0}
+                        aria-label="Move up"
+                        title="Move up"
+                      >
+                        <ChevronUp className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="size-10"
+                        onClick={() => handleMoveMenu(menu.id, 'down')}
+                        disabled={index === arr.length - 1}
+                        aria-label="Move down"
+                        title="Move down"
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </Button>
+                    </>
+                  )}
                   <Button
                     variant="outline"
                     size="icon"
+                    className="size-10"
                     onClick={() => handleDeleteMenu(menu.id)}
+                    aria-label="Delete menu"
+                    title="Delete menu"
                   >
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>

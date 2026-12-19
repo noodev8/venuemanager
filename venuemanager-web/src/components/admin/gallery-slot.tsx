@@ -16,8 +16,8 @@ import {
 import {
   Plus,
   X,
-  ChevronUp,
-  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Loader2,
   Camera,
 } from 'lucide-react';
@@ -160,7 +160,7 @@ export function GallerySlot({
             fill
             loader={image.imageUrl.includes('cloudinary') ? cloudinaryLoader : undefined}
             className="object-cover"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(max-width: 1024px) 50vw, 33vw"
           />
           {isUploading && (
             <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
@@ -174,27 +174,33 @@ export function GallerySlot({
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8"
+            className="size-10"
             onClick={() => onMoveUp(index)}
+            aria-label="Move earlier"
+            title="Move earlier"
             disabled={disabled || index === 0}
           >
-            <ChevronUp className="h-4 w-4" />
+            <ChevronLeft className="h-5 w-5" />
           </Button>
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8"
+            className="size-10"
             onClick={() => onMoveDown(index)}
+            aria-label="Move later"
+            title="Move later"
             disabled={disabled || index === totalImages - 1}
           >
-            <ChevronDown className="h-4 w-4" />
+            <ChevronRight className="h-5 w-5" />
           </Button>
           <div className="flex-1" />
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8 text-destructive hover:text-destructive"
+            className="size-10 text-destructive hover:text-destructive"
             onClick={() => setShowDeleteDialog(true)}
+            aria-label="Delete image"
+            title="Delete image"
             disabled={disabled || isUploading}
           >
             <X className="h-4 w-4" />

@@ -20,8 +20,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { ArrowLeft, Save, Plus, Loader2, X, ArrowUp, ArrowDown } from 'lucide-react';
+import { ArrowLeft, Save, Plus, Loader2, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useUnsavedChanges, confirmLeave, UnsavedBar } from '@/lib/unsaved-changes';
 import Link from 'next/link';
 import Image from 'next/image';
 import { cloudinaryLoader } from '@/lib/cloudinary';
@@ -48,11 +58,20 @@ function MenuEditPageContent() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const uploadInputRef = useRef<HTMLInputElement>(null);
+  // Image waiting for the user to confirm its delete, and whether it's going
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; page: number } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  // Menu details as last loaded or saved, to tell when there are unsaved edits
+  const [savedDetails, setSavedDetails] = useState('');
+  const detailsJson = (m: Menu) => JSON.stringify([m.name, m.description || '', m.isActive]);
+  const isDirty = menu !== null && detailsJson(menu) !== savedDetails;
+  useUnsavedChanges(isDirty);
 
   const applyMenu = useCallback((res: Awaited<ReturnType<typeof getMenu>>) => {
     if (res.return_code === 'SUCCESS' && res.menu) {
       const menuData = res.menu as unknown as Menu;
       setMenu(menuData);
+      setSavedDetails(detailsJson(menuData));
       const sorted = [...(menuData.images || [])].sort((a, b) => a.sortOrder - b.sortOrder);
       setImages(sorted);
     } else if (res.return_code !== 'SUCCESS') {
@@ -62,10 +81,15 @@ function MenuEditPageContent() {
     setIsLoading(false);
   }, [router]);
 
-  // Reload after an upload, delete, reorder or save
-  const loadMenu = useCallback(async () => {
-    applyMenu(await getMenu(menuId));
-  }, [menuId, applyMenu]);
+  // Reload the images after an upload, delete or failed reorder. Leaves the
+  // name, description and active switch alone so unsaved edits survive.
+  const reloadImages = async () => {
+    const res = await getMenu(menuId);
+    if (res.return_code === 'SUCCESS' && res.menu) {
+      const menuData = res.menu as unknown as Menu;
+      setImages([...(menuData.images || [])].sort((a, b) => a.sortOrder - b.sortOrder));
+    }
+  };
 
   // Load on open; ignore the answer if the user moved to another menu meanwhile
   useEffect(() => {
@@ -89,6 +113,7 @@ function MenuEditPageContent() {
     });
 
     if (res.return_code === 'SUCCESS') {
+      setSavedDetails(detailsJson(menu));
       toast.success('Saved!');
     } else {
       toast.error(res.message || 'Failed to save menu');
@@ -148,7 +173,7 @@ function MenuEditPageContent() {
       }
       if (uploaded > 0) {
         toast.success(`${uploaded} image${uploaded === 1 ? '' : 's'} uploaded!`);
-        await loadMenu();
+        await reloadImages();
       }
     } catch {
       toast.error('Failed to upload images. Please try again.');
@@ -158,11 +183,15 @@ function MenuEditPageContent() {
     }
   };
 
-  const handleDelete = async (imageId: string) => {
-    const res = await deleteMenuImage(parseInt(imageId));
+  const handleDelete = async () => {
+    if (!pendingDelete) return;
+    setIsDeleting(true);
+    const res = await deleteMenuImage(parseInt(pendingDelete.id));
+    setIsDeleting(false);
+    setPendingDelete(null);
     if (res.return_code === 'SUCCESS') {
-      toast.success('Saved!');
-      await loadMenu();
+      toast.success('Image deleted');
+      await reloadImages();
     } else {
       toast.error(res.message || 'Failed to delete image');
     }
@@ -181,7 +210,7 @@ function MenuEditPageContent() {
       toast.success('Saved!');
     } else {
       toast.error('Failed to reorder images');
-      await loadMenu();
+      await reloadImages();
     }
   };
 
@@ -198,7 +227,7 @@ function MenuEditPageContent() {
       toast.success('Saved!');
     } else {
       toast.error('Failed to reorder images');
-      await loadMenu();
+      await reloadImages();
     }
   };
 
@@ -225,11 +254,17 @@ function MenuEditPageContent() {
       {/* Header */}
       <div className="space-y-4">
         <div className="flex items-start gap-3">
-          <Link href="/admin/menus">
-            <Button variant="ghost" size="icon" className="shrink-0 mt-1">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
+          <Button variant="ghost" size="icon" className="size-10 shrink-0" asChild>
+            <Link
+              href="/admin/menus"
+              aria-label="Back to menus"
+              onNavigate={(e) => {
+                if (!confirmLeave()) e.preventDefault();
+              }}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+          </Button>
           <div className="min-w-0 flex-1">
             <h1 className="text-xl md:text-3xl font-bold truncate">{menu.name}</h1>
             <p className="text-sm md:text-base text-muted-foreground line-clamp-2">{menu.description}</p>
@@ -238,14 +273,15 @@ function MenuEditPageContent() {
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Switch
+              id="menu-active"
               checked={menu.isActive}
               onCheckedChange={(checked) =>
                 setMenu({ ...menu, isActive: checked })
               }
             />
-            <Label>Active</Label>
+            <Label htmlFor="menu-active">Active</Label>
           </div>
-          <Button onClick={handleSaveMenu} disabled={isSaving} size="sm" className="md:size-default">
+          <Button onClick={handleSaveMenu} disabled={isSaving}>
             <Save className="h-4 w-4 mr-2" />
             {isSaving ? 'Saving...' : 'Save'}
           </Button>
@@ -268,11 +304,12 @@ function MenuEditPageContent() {
             </div>
             <div className="space-y-2">
               <Label>Description</Label>
-              <Input
+              <Textarea
                 value={menu.description || ''}
                 onChange={(e) =>
                   setMenu({ ...menu, description: e.target.value })
                 }
+                rows={2}
               />
             </div>
           </div>
@@ -345,40 +382,42 @@ function MenuEditPageContent() {
                     Page {index + 1}
                   </div>
 
-                  {/* Action buttons overlay */}
-                  <div className="absolute top-2 right-2 flex gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(image.id)}
-                      className="p-1.5 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors cursor-pointer"
-                      title="Delete"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-
-                  {/* Bottom action bar */}
-                  <div className="flex items-center justify-center px-2 py-1.5 bg-muted/80">
+                  {/* Actions: move left/right, delete (asks first) */}
+                  <div className="flex items-center justify-between gap-1 p-1 bg-muted/80">
                     <div className="flex gap-1">
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-10"
                         onClick={() => handleMoveUp(index)}
                         disabled={index === 0}
-                        className="p-1 rounded hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
-                        title="Move left"
+                        aria-label="Move earlier"
+                        title="Move earlier"
                       >
-                        <ArrowUp className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
+                        <ChevronLeft className="h-5 w-5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-10"
                         onClick={() => handleMoveDown(index)}
                         disabled={index === images.length - 1}
-                        className="p-1 rounded hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
-                        title="Move right"
+                        aria-label="Move later"
+                        title="Move later"
                       >
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </button>
+                        <ChevronRight className="h-5 w-5" />
+                      </Button>
                     </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-10 text-destructive hover:text-destructive"
+                      onClick={() => setPendingDelete({ id: image.id, page: index + 1 })}
+                      aria-label={`Delete page ${index + 1}`}
+                      title="Delete"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -389,6 +428,35 @@ function MenuEditPageContent() {
           </p>
         </CardContent>
       </Card>
+
+      <UnsavedBar show={isDirty} isSaving={isSaving} onSave={handleSaveMenu} />
+
+      {/* Delete confirmation */}
+      <Dialog open={pendingDelete !== null} onOpenChange={(open) => !open && !isDeleting && setPendingDelete(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete page {pendingDelete?.page}?</DialogTitle>
+            <DialogDescription>
+              This removes the image from your menu and website. It cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPendingDelete(null)} disabled={isDeleting}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
+              {isDeleting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                'Delete'
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

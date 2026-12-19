@@ -11,7 +11,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/components/ui/sidebar';
+import { confirmLeave } from '@/lib/unsaved-changes';
 import { useAuth } from '@/lib/auth-context';
 import { useFeatures, Feature } from '@/lib/features';
 import { usePathname } from 'next/navigation';
@@ -60,6 +62,7 @@ export function AppSidebar() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const { has } = useFeatures();
+  const { setOpenMobile } = useSidebar();
 
   return (
     <Sidebar>
@@ -78,8 +81,22 @@ export function AppSidebar() {
             <SidebarMenu>
               {menuItems.filter((item) => !item.feature || has(item.feature)).map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={pathname === item.url}>
-                    <Link href={item.url}>
+                  <SidebarMenuButton asChild isActive={pathname === item.url} className="h-11 md:h-8">
+                    <Link
+                      href={item.url}
+                      onNavigate={(e) => {
+                        if (!confirmLeave()) {
+                          e.preventDefault();
+                          return;
+                        }
+                        // On phones the sidebar is a drawer over the page: shut it
+                        setOpenMobile(false);
+                      }}
+                      onClick={() => {
+                        // Tapping the page already open doesn't navigate; still shut the drawer
+                        if (pathname === item.url) setOpenMobile(false);
+                      }}
+                    >
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
                     </Link>
@@ -91,7 +108,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="border-t p-4">
-        <Button variant="ghost" className="w-full justify-start" onClick={logout}>
+        <Button variant="ghost" className="w-full justify-start" onClick={() => confirmLeave() && logout()}>
           <LogOut className="h-4 w-4 mr-2" />
           Sign out
         </Button>
