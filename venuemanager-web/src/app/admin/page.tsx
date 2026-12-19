@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useFeatures, Feature } from '@/lib/features';
 import { getVenue, getMenus, getGallery, Venue, Menu, GalleryImage } from '@/lib/api';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
@@ -9,6 +10,7 @@ import { UtensilsCrossed, Clock, Building2, Images, ArrowRight } from 'lucide-re
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { isLoading: featuresLoading, has } = useFeatures();
   const [venue, setVenue] = useState<Venue | null>(null);
   const [menus, setMenus] = useState<Menu[]>([]);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
@@ -39,7 +41,7 @@ export default function DashboardPage() {
     loadData();
   }, [user]);
 
-  if (isLoading) {
+  if (isLoading || featuresLoading) {
     return (
       <div className="space-y-6">
         <h1 className="text-3xl font-bold">Dashboard</h1>
@@ -55,13 +57,21 @@ export default function DashboardPage() {
   //   0
   // );
 
-  const quickLinks = [
+  const quickLinks: {
+    title: string;
+    description: string;
+    icon: typeof Clock;
+    href: string;
+    color: string;
+    feature?: Feature;
+  }[] = [
     {
       title: 'Menus',
       description: `${activeMenus} active menu${activeMenus !== 1 ? 's' : ''}`,
       icon: UtensilsCrossed,
       href: '/admin/menus',
       color: 'bg-orange-500',
+      feature: 'menus',
     },
     {
       title: 'Gallery',
@@ -69,17 +79,18 @@ export default function DashboardPage() {
       icon: Images,
       href: '/admin/gallery',
       color: 'bg-purple-500',
+      feature: 'gallery',
     },
     {
       title: 'Opening Hours',
-      description: 'Manage your regular and special hours',
+      description: 'Manage your opening hours',
       icon: Clock,
       href: '/admin/hours',
       color: 'bg-blue-500',
     },
     {
       title: 'Venue Info',
-      description: 'Update contact and social links',
+      description: 'Update your address and contact details',
       icon: Building2,
       href: '/admin/venue',
       color: 'bg-green-500',
@@ -96,7 +107,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-3 md:gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {quickLinks.map((link) => (
+        {quickLinks.filter((link) => !link.feature || has(link.feature)).map((link) => (
           <Link key={link.title} href={link.href}>
             <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
               <CardHeader className="flex flex-row items-center gap-4">

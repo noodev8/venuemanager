@@ -1,5 +1,6 @@
 'use client';
 
+import { FeatureGate } from '@/lib/features';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { getMenus, createMenu, updateMenu, deleteMenu, Menu } from '@/lib/api';
@@ -23,6 +24,14 @@ import Link from 'next/link';
 import { Plus, Trash2, Edit, UtensilsCrossed, ChevronUp, ChevronDown } from 'lucide-react';
 
 export default function MenusPage() {
+  return (
+    <FeatureGate feature="menus">
+      <MenusPageContent />
+    </FeatureGate>
+  );
+}
+
+function MenusPageContent() {
   const { user } = useAuth();
   const [menus, setMenus] = useState<Menu[]>([]);
   const [isLoading, setIsLoading] = useState(true);

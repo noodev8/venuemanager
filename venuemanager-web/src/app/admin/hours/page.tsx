@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useFeatures } from '@/lib/features';
 import { getHours, updateHours, OpeningHours, DayHours } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,6 +35,7 @@ const DAY_LABELS: Record<string, string> = {
 
 export default function HoursPage() {
   const { user } = useAuth();
+  const { has } = useFeatures();
   const [hours, setHours] = useState<OpeningHours | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -154,23 +156,25 @@ export default function HoursPage() {
         </Button>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Special Notice</CardTitle>
-          <CardDescription>
-            Optional message displayed on the website (e.g. &quot;Closed Mondays &amp; Tuesdays in January&quot;)
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            placeholder="e.g. Closed Mondays & Tuesdays during January and February"
-            value={hours.specialNotice || ''}
-            onChange={(e) => setHours({ ...hours, specialNotice: e.target.value })}
-            className="max-w-xl"
-            rows={2}
-          />
-        </CardContent>
-      </Card>
+      {has('hours_notice') && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Special Notice</CardTitle>
+            <CardDescription>
+              Optional message displayed on the website (e.g. &quot;Closed Mondays &amp; Tuesdays in January&quot;)
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Textarea
+              placeholder="e.g. Closed Mondays & Tuesdays during January and February"
+              value={hours.specialNotice || ''}
+              onChange={(e) => setHours({ ...hours, specialNotice: e.target.value })}
+              className="max-w-xl"
+              rows={2}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

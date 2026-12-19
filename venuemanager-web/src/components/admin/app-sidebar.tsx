@@ -13,6 +13,7 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useAuth } from '@/lib/auth-context';
+import { useFeatures, Feature } from '@/lib/features';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -25,7 +26,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-const menuItems = [
+const menuItems: { title: string; url: string; icon: typeof LayoutDashboard; feature?: Feature }[] = [
   {
     title: 'Dashboard',
     url: '/admin',
@@ -35,11 +36,13 @@ const menuItems = [
     title: 'Menus',
     url: '/admin/menus',
     icon: UtensilsCrossed,
+    feature: 'menus',
   },
   {
     title: 'Gallery',
     url: '/admin/gallery',
     icon: Images,
+    feature: 'gallery',
   },
   {
     title: 'Opening Hours',
@@ -56,6 +59,7 @@ const menuItems = [
 export function AppSidebar() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
+  const { has } = useFeatures();
 
   return (
     <Sidebar>
@@ -72,7 +76,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {menuItems.filter((item) => !item.feature || has(item.feature)).map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={pathname === item.url}>
                     <Link href={item.url}>

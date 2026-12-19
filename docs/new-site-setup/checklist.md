@@ -86,7 +86,23 @@ VALUES (
       site through this 5-minute refresh. `next build` should list each page with Revalidate 5m.
 - [ ] Deploy and verify all pages load
 
-## 8. Post-Launch Checks
+## 8. Admin Features (what the owner sees)
+
+The admin only shows an option if the venue's `admin_features` switches it on. A new venue starts
+with the basics: weekly opening hours, plus venue name, address, phone and email. Everything else is off.
+
+- [ ] List the optional features the site actually shows. Keys: `menus`, `gallery`, `hours_notice`
+      (Special Notice), `booking_email`, `facebook`, `instagram`, `tripadvisor`
+      (defined in `venuemanager-web/src/lib/features.tsx`)
+- [ ] For each one, change it in the admin and check it appears on the live site
+- [ ] Only then switch it on:
+  ```sql
+  UPDATE venues SET admin_features = '{menus,gallery,hours_notice}' WHERE id = <VENUE_ID>;
+  ```
+- [ ] Adding a feature later: build it into the site first, check it live, then add its key
+- [ ] Add the site to `docs/SITES.md` (venue id, folder, repo, domain, features on)
+
+## 9. Post-Launch Checks
 
 - [ ] Client can log into admin tool and manage their content
 - [ ] A change made in the admin shows on the live site within about 5 minutes, with no rebuild
@@ -98,6 +114,7 @@ VALUES (
 
 ## Notes
 
-- The admin tool (Venue Manager) needs no changes — it already supports multiple venues
+- The admin tool (Venue Manager) needs no code changes — it already supports multiple venues;
+  only `admin_features` is set per venue
 - Each site is an independent deployment with its own `VENUE_ID`
 - Content can be skipped initially and added later through the admin tool

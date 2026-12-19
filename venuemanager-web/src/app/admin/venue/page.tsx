@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useFeatures } from '@/lib/features';
 import { getVenue, updateVenue, Venue } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,6 +13,7 @@ import { Save } from 'lucide-react';
 
 export default function VenuePage() {
   const { user } = useAuth();
+  const { isLoading: featuresLoading, has } = useFeatures();
   const [venue, setVenue] = useState<Venue | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -51,7 +53,7 @@ export default function VenuePage() {
     setIsSaving(false);
   };
 
-  if (isLoading || !venue) {
+  if (isLoading || featuresLoading || !venue) {
     return (
       <div className="space-y-6">
         <h1 className="text-3xl font-bold">Venue Info</h1>
@@ -197,70 +199,80 @@ export default function VenuePage() {
                 }
               />
             </div>
-            <div className="space-y-2">
-              <Label>Booking Email</Label>
-              <Input
-                type="email"
-                value={venue.contact.bookingEmail || ''}
-                onChange={(e) =>
-                  setVenue({
-                    ...venue,
-                    contact: { ...venue.contact, bookingEmail: e.target.value },
-                  })
-                }
-              />
-            </div>
+            {has('booking_email') && (
+              <div className="space-y-2">
+                <Label>Booking Email</Label>
+                <Input
+                  type="email"
+                  value={venue.contact.bookingEmail || ''}
+                  onChange={(e) =>
+                    setVenue({
+                      ...venue,
+                      contact: { ...venue.contact, bookingEmail: e.target.value },
+                    })
+                  }
+                />
+              </div>
+            )}
           </CardContent>
         </Card>
 
         {/* Social */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Social Links</CardTitle>
-            <CardDescription>Your social media profiles</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label>Facebook</Label>
-              <Input
-                value={venue.social.facebook || ''}
-                onChange={(e) =>
-                  setVenue({
-                    ...venue,
-                    social: { ...venue.social, facebook: e.target.value },
-                  })
-                }
-                placeholder="https://facebook.com/..."
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Instagram</Label>
-              <Input
-                value={venue.social.instagram || ''}
-                onChange={(e) =>
-                  setVenue({
-                    ...venue,
-                    social: { ...venue.social, instagram: e.target.value },
-                  })
-                }
-                placeholder="https://instagram.com/..."
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>TripAdvisor</Label>
-              <Input
-                value={venue.social.tripadvisor || ''}
-                onChange={(e) =>
-                  setVenue({
-                    ...venue,
-                    social: { ...venue.social, tripadvisor: e.target.value },
-                  })
-                }
-                placeholder="https://tripadvisor.com/..."
-              />
-            </div>
-          </CardContent>
-        </Card>
+        {(has('facebook') || has('instagram') || has('tripadvisor')) && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Social Links</CardTitle>
+              <CardDescription>Your social media profiles</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {has('facebook') && (
+                <div className="space-y-2">
+                  <Label>Facebook</Label>
+                  <Input
+                    value={venue.social.facebook || ''}
+                    onChange={(e) =>
+                      setVenue({
+                        ...venue,
+                        social: { ...venue.social, facebook: e.target.value },
+                      })
+                    }
+                    placeholder="https://facebook.com/..."
+                  />
+                </div>
+              )}
+              {has('instagram') && (
+                <div className="space-y-2">
+                  <Label>Instagram</Label>
+                  <Input
+                    value={venue.social.instagram || ''}
+                    onChange={(e) =>
+                      setVenue({
+                        ...venue,
+                        social: { ...venue.social, instagram: e.target.value },
+                      })
+                    }
+                    placeholder="https://instagram.com/..."
+                  />
+                </div>
+              )}
+              {has('tripadvisor') && (
+                <div className="space-y-2">
+                  <Label>TripAdvisor</Label>
+                  <Input
+                    value={venue.social.tripadvisor || ''}
+                    onChange={(e) =>
+                      setVenue({
+                        ...venue,
+                        social: { ...venue.social, tripadvisor: e.target.value },
+                      })
+                    }
+                    placeholder="https://tripadvisor.com/..."
+                  />
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

@@ -717,7 +717,8 @@ CREATE TABLE public.venues (
     gallery_image_limit integer DEFAULT 30,
     menu_image_limit integer DEFAULT 10,
     has_unpublished_changes boolean DEFAULT false,
-    deploy_hook_url text
+    deploy_hook_url text,
+    admin_features text[] DEFAULT '{}'::text[] NOT NULL
 );
 
 

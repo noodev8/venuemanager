@@ -44,7 +44,8 @@ Success Response:
         "rating": "1 Rosette",
         "year": 2024
       }
-    ]
+    ],
+    "adminFeatures": ["menus", "gallery"]   // optional admin options switched on for this venue
   }
 }
 =======================================================================
@@ -78,7 +79,7 @@ router.post('/get_venue', async (req, res) => {
       `SELECT id, name, tagline, description,
               address_line1, address_line2, town, county, postcode, country,
               phone, email, booking_email,
-              facebook, instagram, twitter, tripadvisor
+              facebook, instagram, twitter, tripadvisor, admin_features
        FROM venues WHERE id = $1`,
       [venue_id]
     );
@@ -129,7 +130,8 @@ router.post('/get_venue', async (req, res) => {
         body: a.body,
         rating: a.rating || undefined,
         year: a.year || undefined
-      })) : undefined
+      })) : undefined,
+      adminFeatures: v.admin_features || []
     };
 
     return res.json({

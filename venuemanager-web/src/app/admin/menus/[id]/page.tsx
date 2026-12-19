@@ -1,5 +1,6 @@
 'use client';
 
+import { FeatureGate } from '@/lib/features';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
@@ -28,6 +29,14 @@ import { cloudinaryLoader } from '@/lib/cloudinary';
 const MAX_MENU_IMAGES = 10;
 
 export default function MenuEditPage() {
+  return (
+    <FeatureGate feature="menus">
+      <MenuEditPageContent />
+    </FeatureGate>
+  );
+}
+
+function MenuEditPageContent() {
   const params = useParams();
   const router = useRouter();
   useAuth();

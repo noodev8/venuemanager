@@ -1,5 +1,6 @@
 'use client';
 
+import { FeatureGate } from '@/lib/features';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import {
@@ -21,6 +22,14 @@ import { toast } from 'sonner';
 const MAX_IMAGES = 30;
 
 export default function GalleryPage() {
+  return (
+    <FeatureGate feature="gallery">
+      <GalleryPageContent />
+    </FeatureGate>
+  );
+}
+
+function GalleryPageContent() {
   const { user } = useAuth();
   const [images, setImages] = useState<GalleryImage[]>([]);
   // Last saved caption per image, to tell whether a blur needs a save

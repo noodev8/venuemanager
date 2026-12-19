@@ -305,6 +305,7 @@ export interface Venue {
     tripadvisor?: string;
   };
   awards?: Award[];
+  adminFeatures?: string[];
 }
 
 export interface Award {
