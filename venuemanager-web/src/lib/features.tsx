@@ -25,6 +25,8 @@ export type Feature = (typeof FEATURES)[number];
 interface FeaturesContextType {
   isLoading: boolean;
   has: (feature: Feature) => boolean;
+  // Venue name for the admin top bar (loaded with the features)
+  venueName: string;
 }
 
 const FeaturesContext = createContext<FeaturesContextType | undefined>(undefined);
@@ -32,6 +34,7 @@ const FeaturesContext = createContext<FeaturesContextType | undefined>(undefined
 export function FeaturesProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [features, setFeatures] = useState<string[] | null>(null);
+  const [venueName, setVenueName] = useState('');
 
   // Fetch on each admin load, so a feature switched on shows without signing in again
   useEffect(() => {
@@ -42,6 +45,7 @@ export function FeaturesProvider({ children }: { children: ReactNode }) {
       const venue = res.return_code === 'SUCCESS' ? (res.venue as unknown as Venue | undefined) : undefined;
       // An API without admin_features yet (not deployed) shows everything, as before
       setFeatures(venue && !venue.adminFeatures ? [...FEATURES] : venue?.adminFeatures ?? []);
+      setVenueName(venue?.name ?? '');
     });
     return () => {
       cancelled = true;
@@ -51,6 +55,7 @@ export function FeaturesProvider({ children }: { children: ReactNode }) {
   const value: FeaturesContextType = {
     isLoading: features === null,
     has: (feature) => !!features?.includes(feature),
+    venueName,
   };
 
   return <FeaturesContext.Provider value={value}>{children}</FeaturesContext.Provider>;
