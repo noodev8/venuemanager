@@ -35,13 +35,21 @@ const express = require('express');
 const router = express.Router();
 const { query } = require('../../database');
 const { verifyToken } = require('../../middleware/auth');
-const { readImageSource, releaseImage } = require('../../utils/media');
+const { readImageSource, releaseImage, isConfigured } = require('../../utils/media');
 
 
 router.post('/replace_image', verifyToken, async (req, res) => {
 
   try {
     const { image_id } = req.body;
+
+    // Refuse before touching the database if files can't be removed
+    if (!isConfigured()) {
+      return res.json({
+        return_code: 'MEDIA_NOT_CONFIGURED',
+        message: 'Image storage is not set up on this server, so nothing was changed'
+      });
+    }
 
     // Validate required fields
     if (!image_id) {

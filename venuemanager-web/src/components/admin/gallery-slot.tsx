@@ -28,7 +28,6 @@ interface GallerySlotProps {
   index: number;
   totalImages: number;
   onUpload?: (storagePath: string) => Promise<void>;
-  onReplace: (imageId: string, storagePath: string) => Promise<void>;
   onDelete: (imageId: string) => Promise<void>;
   onCaptionChange: (imageId: string, caption: string) => void;
   onMoveUp: (index: number) => void;
@@ -41,7 +40,6 @@ export function GallerySlot({
   index,
   totalImages,
   onUpload,
-  onReplace,
   onDelete,
   onCaptionChange,
   onMoveUp,
@@ -78,10 +76,7 @@ export function GallerySlot({
         throw new Error(stored.message || 'Upload failed');
       }
 
-      if (image) {
-        // Replace existing image
-        await onReplace(image.id, stored.storage_path);
-      } else if (onUpload) {
+      if (onUpload) {
         // Upload new image
         await onUpload(stored.storage_path);
       }
@@ -151,23 +146,12 @@ export function GallerySlot({
     );
   }
 
-  // Filled slot
+  // Filled slot. No click-to-replace: swapping a live image in one click
+  // was too easy to do by accident. Delete then add instead.
   return (
     <>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        capture="environment"
-        onChange={handleFileSelect}
-        className="hidden"
-        disabled={disabled || isUploading}
-      />
       <div className="space-y-2">
-        <div
-          className="relative aspect-square rounded-lg overflow-hidden bg-muted cursor-pointer"
-          onClick={() => fileInputRef.current?.click()}
-        >
+        <div className="relative aspect-square rounded-lg overflow-hidden bg-muted">
           <Image
             src={image.imageUrl}
             alt={image.caption || 'Gallery image'}

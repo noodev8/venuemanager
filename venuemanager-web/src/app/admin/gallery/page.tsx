@@ -7,7 +7,6 @@ import {
   uploadGalleryImage,
   updateGalleryImage,
   deleteGalleryImage,
-  replaceGalleryImage,
   reorderGallery,
   uploadMediaImage,
   MAX_IMAGE_UPLOAD_BYTES,
@@ -139,16 +138,6 @@ export default function GalleryPage() {
     } finally {
       setIsUploading(false);
       if (uploadInputRef.current) uploadInputRef.current.value = '';
-    }
-  };
-
-  const handleReplace = async (imageId: string, storagePath: string) => {
-    const res = await replaceGalleryImage(parseInt(imageId), storagePath);
-    if (res.return_code === 'SUCCESS') {
-      toast.success('Saved!');
-      await loadGallery();
-    } else {
-      toast.error(res.message || 'Failed to replace image');
     }
   };
 
@@ -330,7 +319,6 @@ export default function GalleryPage() {
             image={image}
             index={index}
             totalImages={images.length}
-            onReplace={handleReplace}
             onDelete={handleDelete}
             onCaptionChange={handleCaptionChange}
             onMoveUp={handleMoveUp}

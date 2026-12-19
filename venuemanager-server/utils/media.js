@@ -47,6 +47,16 @@ function assertConfigured() {
 }
 
 /**
+ * True when media storage is configured. Routes that delete database rows
+ * check this first, so a server without MEDIA_ROOT (e.g. local dev pointed
+ * at the production DB) refuses before changing anything, instead of
+ * deleting the row and then failing on the file.
+ */
+function isConfigured() {
+  return Boolean(config.media.root && config.media.baseUrl);
+}
+
+/**
  * Total size in bytes of everything stored in a venue's folder.
  * A venue with nothing stored yet uses 0.
  */
@@ -220,4 +230,5 @@ module.exports = {
   imageUrl,
   readImageSource,
   releaseImage,
+  isConfigured,
 };
