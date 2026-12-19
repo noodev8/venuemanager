@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import {
   Plus,
-  X,
+  Trash2,
   ChevronLeft,
   ChevronRight,
   Loader2,
@@ -203,7 +203,7 @@ export function GallerySlot({
             title="Delete image"
             disabled={disabled || isUploading}
           >
-            <X className="h-4 w-4" />
+            <Trash2 className="h-4 w-4" />
           </Button>
         </div>
 
