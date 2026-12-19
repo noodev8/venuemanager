@@ -30,6 +30,7 @@ interface GallerySlotProps {
   onUpload?: (storagePath: string) => Promise<void>;
   onDelete: (imageId: string) => Promise<void>;
   onCaptionChange: (imageId: string, caption: string) => void;
+  onCaptionBlur: (imageId: string) => void;
   onMoveUp: (index: number) => void;
   onMoveDown: (index: number) => void;
   disabled?: boolean;
@@ -42,6 +43,7 @@ export function GallerySlot({
   onUpload,
   onDelete,
   onCaptionChange,
+  onCaptionBlur,
   onMoveUp,
   onMoveDown,
   disabled,
@@ -203,6 +205,7 @@ export function GallerySlot({
         <Input
           value={image.caption}
           onChange={(e) => onCaptionChange(image.id, e.target.value)}
+          onBlur={() => onCaptionBlur(image.id)}
           placeholder="Add caption (optional)"
           maxLength={150}
           disabled={disabled}

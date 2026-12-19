@@ -12,7 +12,7 @@ interface ApiResponse<T = unknown> {
 }
 
 // Endpoints that don't represent content mutations
-const READ_ONLY_PATTERNS = ['/get_', '/login', '/deploy_venue', '/sign_upload', '/get_publish_status'];
+const READ_ONLY_PATTERNS = ['/get_', '/login', '/sign_upload'];
 
 async function apiCall<T>(endpoint: string, data?: object): Promise<ApiResponse<T>> {
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
@@ -29,7 +29,7 @@ async function apiCall<T>(endpoint: string, data?: object): Promise<ApiResponse<
 
     const result = await response.json();
 
-    // Notify the publish banner when a mutating call succeeds
+    // Tell the save notice when a change succeeds
     if (
       typeof window !== 'undefined' &&
       result.return_code === 'SUCCESS' &&
@@ -168,17 +168,6 @@ export async function getPage(venueId: number, page: string) {
 
 export async function updatePage(venueId: number, page: string, data: Partial<PageContent>) {
   return apiCall('/api/pages/update_page', { venue_id: venueId, page, ...data });
-}
-
-// Publish
-export async function getPublishStatus(venueId: number) {
-  return apiCall<{ has_unpublished_changes: boolean }>('/api/venue/get_publish_status', {
-    venue_id: venueId,
-  });
-}
-
-export async function deployVenue(venueId: number) {
-  return apiCall('/api/venue/deploy_venue', { venue_id: venueId });
 }
 
 // Media: images are stored on our own server (see docs/MEDIA.md)

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import {
   getGallery,
@@ -15,7 +15,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { GallerySlot } from '@/components/admin/gallery-slot';
-import { Images, Loader2, Save, Plus } from 'lucide-react';
+import { Images, Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 const MAX_IMAGES = 30;
@@ -23,7 +23,8 @@ const MAX_IMAGES = 30;
 export default function GalleryPage() {
   const { user } = useAuth();
   const [images, setImages] = useState<GalleryImage[]>([]);
-  const [originalImages, setOriginalImages] = useState<GalleryImage[]>([]);
+  // Last saved caption per image, to tell whether a blur needs a save
+  const savedCaptions = useRef<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -36,12 +37,12 @@ export default function GalleryPage() {
         (a, b) => a.sortOrder - b.sortOrder
       );
       setImages(sortedImages);
-      setOriginalImages(JSON.parse(JSON.stringify(sortedImages)));
+      savedCaptions.current = Object.fromEntries(sortedImages.map((img) => [img.id, img.caption]));
     }
     setIsLoading(false);
   }, []);
 
-  // Reload after an upload, delete or save
+  // Reload after an upload or delete
   const loadGallery = useCallback(async () => {
     if (!user) return;
     applyGallery(await getGallery(user.venue_id));
@@ -58,25 +59,6 @@ export default function GalleryPage() {
       cancelled = true;
     };
   }, [user, applyGallery]);
-
-  // Unsaved changes: captions or order differ from what was last loaded/saved
-  const hasUnsavedChanges = useMemo(
-    () =>
-      JSON.stringify(images.map((img) => ({ id: img.id, caption: img.caption, sortOrder: img.sortOrder }))) !==
-      JSON.stringify(originalImages.map((img) => ({ id: img.id, caption: img.caption, sortOrder: img.sortOrder }))),
-    [images, originalImages]
-  );
-
-  // Warn user about unsaved changes when leaving
-  useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (hasUnsavedChanges) {
-        e.preventDefault();
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [hasUnsavedChanges]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -157,66 +139,43 @@ export default function GalleryPage() {
     );
   };
 
-  const handleMoveUp = (index: number) => {
-    if (index === 0) return;
-    setImages((prev) => {
-      const newImages = [...prev];
-      // Swap the items
-      [newImages[index - 1], newImages[index]] = [newImages[index], newImages[index - 1]];
-      // Update sortOrder for both
-      return newImages.map((img, i) => ({ ...img, sortOrder: i }));
-    });
-  };
-
-  const handleMoveDown = (index: number) => {
-    if (index === images.length - 1) return;
-    setImages((prev) => {
-      const newImages = [...prev];
-      // Swap the items
-      [newImages[index], newImages[index + 1]] = [newImages[index + 1], newImages[index]];
-      // Update sortOrder for both
-      return newImages.map((img, i) => ({ ...img, sortOrder: i }));
-    });
-  };
-
-  const handleSaveChanges = async () => {
-    if (!user) return;
-
+  // Order saves on each arrow click. On failure the image moves back.
+  const moveImage = async (from: number, to: number) => {
+    if (!user || to < 0 || to >= images.length) return;
+    const previous = images;
+    const moved = [...images];
+    [moved[from], moved[to]] = [moved[to], moved[from]];
+    const reordered = moved.map((img, i) => ({ ...img, sortOrder: i }));
+    setImages(reordered);
     setIsSaving(true);
-
     try {
-      // Update captions for images that changed
-      for (const image of images) {
-        const original = originalImages.find((o) => o.id === image.id);
-        if (original && original.caption !== image.caption) {
-          const res = await updateGalleryImage(parseInt(image.id), image.caption);
-          if (res.return_code !== 'SUCCESS') {
-            throw new Error(res.message || 'Failed to update caption');
-          }
-        }
+      const res = await reorderGallery(
+        user.venue_id,
+        reordered.map((img) => ({ id: img.id, sortOrder: img.sortOrder }))
+      );
+      if (res.return_code !== 'SUCCESS') {
+        setImages(previous);
+        toast.error(res.message || 'Failed to reorder gallery');
       }
-
-      // Check if order changed
-      const orderChanged = images.some((img, i) => {
-        const original = originalImages.find((o) => o.id === img.id);
-        return original && original.sortOrder !== i;
-      });
-
-      if (orderChanged) {
-        const order = images.map((img, i) => ({ id: img.id, sortOrder: i }));
-        const res = await reorderGallery(user.venue_id, order);
-        if (res.return_code !== 'SUCCESS') {
-          throw new Error(res.message || 'Failed to reorder gallery');
-        }
-      }
-
-      toast.success('Saved!');
-      await loadGallery();
-    } catch (error) {
-      console.error('Save error:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to save changes');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleMoveUp = (index: number) => moveImage(index, index - 1);
+  const handleMoveDown = (index: number) => moveImage(index, index + 1);
+
+  // Caption saves when the box loses focus, if it changed
+  const handleCaptionBlur = async (imageId: string) => {
+    const image = images.find((img) => img.id === imageId);
+    const saved = savedCaptions.current[imageId] ?? '';
+    if (!image || image.caption === saved) return;
+    const res = await updateGalleryImage(parseInt(imageId), image.caption);
+    if (res.return_code === 'SUCCESS') {
+      savedCaptions.current[imageId] = image.caption;
+      toast.success('Caption saved');
+    } else {
+      toast.error(res.message || 'Failed to save caption');
     }
   };
 
@@ -269,29 +228,8 @@ export default function GalleryPage() {
             </Button>
           )}
 
-          {hasUnsavedChanges && (
-            <Button onClick={handleSaveChanges} disabled={isSaving} variant="outline">
-              {isSaving ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="h-4 w-4 mr-2" />
-                  Save Changes
-                </>
-              )}
-            </Button>
-          )}
         </div>
       </div>
-
-      {hasUnsavedChanges && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg px-4 py-3 text-sm text-yellow-800 dark:text-yellow-200">
-          You have unsaved changes to captions or image order.
-        </div>
-      )}
 
       {images.length === 0 ? (
         <Card
@@ -321,6 +259,7 @@ export default function GalleryPage() {
             totalImages={images.length}
             onDelete={handleDelete}
             onCaptionChange={handleCaptionChange}
+            onCaptionBlur={handleCaptionBlur}
             onMoveUp={handleMoveUp}
             onMoveDown={handleMoveDown}
             disabled={isSaving}

@@ -15,6 +15,9 @@ The plumbing for connecting a new website to Venue Manager. Design is open: each
 - [ ] Create the project folder `D:\projects\websites\<name>\` with the site in `<name>-web/`
       and a root `.gitignore` (one per project, at the root). Own GitHub repo when ready (`noodev8/<name>`).
 - [ ] Reuse the API/data code from an existing site if useful, but not its design
+- [ ] Venue data fetches must use `next: { revalidate: 300 }`, never `cache: 'force-cache'`.
+      There is no Publish button: this 5-minute refresh is the only way admin changes reach
+      the site. Inglenook's `src/lib/services/venue.ts` is a good example (2026-12-19).
 
 ## 3. Database
 
@@ -78,16 +81,15 @@ VALUES (
 
 - [ ] Create a new Vercel project for the site (Root Directory = the `<name>-web` folder)
 - [ ] Set environment variables: `API_URL` (production), `VENUE_ID`
-- [ ] Create a Deploy Hook (Vercel → project → Settings → Git → Deploy Hooks, branch `main`)
-      and save its URL in that venue's `venues.deploy_hook_url`. Without it the admin's
-      Publish button fails. Redo if the Vercel project is ever recreated. Treat the URL as a secret.
-- [ ] Check revalidate time is set to production value (60s) not dev value (5s)
+- [ ] Check every venue-data fetch uses `next: { revalidate: 300 }` (not `cache: 'force-cache'`,
+      which keeps old data until a rebuild). There is no Publish button: admin changes reach the
+      site through this 5-minute refresh. `next build` should list each page with Revalidate 5m.
 - [ ] Deploy and verify all pages load
 
 ## 8. Post-Launch Checks
 
 - [ ] Client can log into admin tool and manage their content
-- [ ] Changes made in admin appear on the live site (within cache time)
+- [ ] A change made in the admin shows on the live site within about 5 minutes, with no rebuild
 - [ ] Image uploads work (gallery, menus)
 - [ ] All pages render correctly with real or placeholder data
 - [ ] Mobile responsive check

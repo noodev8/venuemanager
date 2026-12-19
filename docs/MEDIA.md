@@ -149,9 +149,9 @@ prebuilt Linux binary, nothing to compile.
    Those routes only accept paths in the logged-in venue's own folder.
 5. Deleting or replacing an image deletes the old file once no row uses it.
    If the gallery or menu is already full, the just-uploaded file is deleted.
-   The live site keeps its last published copy until Publish, so a deleted
-   image can show as broken there until then. Kept on purpose: the
-   "unpublished changes" banner prompts the venue (decided 2026-12-18).
+   The live site refreshes its data every 5 minutes (on the next visit), so a
+   deleted image can show as broken there for up to that long, unless Vercel
+   still has it cached. Accepted (Publish removed 2026-12-19).
 
 During the switch those routes still accept the old Cloudinary fields
 (`image_url` + `cloudinary_public_id`), so the old admin keeps working until
@@ -201,8 +201,8 @@ Order: venue 2 (Inglenook) first; venue 1 (Nags Head) after a week of watching.
    original from Cloudinary, process it like a new upload, save it, set
    `storage_path`. Only that venue's rows change; `image_url` is kept as it was,
    so undo = set `storage_path` back to NULL.
-3. Set `has_unpublished_changes = true` for that venue (the copy bypasses the
-   admin, so nothing else does), then press Publish in that venue's admin.
+3. Wait about 5 minutes for the site to refresh its data (no Publish step
+   since 2026-12-19).
 4. Check the venue's site pages (home, gallery, menus) and the admin.
 5. Delete the one-off script afterwards. It is not kept in the repo.
 
@@ -224,7 +224,8 @@ their own folder beside it (`/apps/media/<project>/`).
 
 ## Scaling, without overkill
 
-- Websites run on Vercel, not the VPS, and are built at publish time (ISR off).
+- Websites run on Vercel, not the VPS. Pages are static and refresh their data
+  every 5 minutes, only when visited (ISR, `revalidate: 300`).
   Visitors get pages and images from Vercel's cache, so a busy site adds little
   VPS load. The VPS holds only Venue Manager: API, database, media.
 - Moving Venue Manager to its own VPS later: copy the API, database and
