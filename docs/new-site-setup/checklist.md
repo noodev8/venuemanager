@@ -22,6 +22,7 @@ The plumbing for connecting a new website to Venue Manager. Design is open: each
 ## 3. Database
 
 - [ ] Insert a new venue record (see SQL below)
+- [ ] Add the site to `docs/SITES.md` straight away: venue id, folder, repo, domain (features: none yet)
 - [ ] Generate a bcrypt password hash from the `venuemanager-server` folder:
   ```bash
   node -e "const bcrypt = require('bcrypt'); bcrypt.hash('THE_PASSWORD', 10).then(h => console.log(h))"
@@ -100,7 +101,7 @@ with the basics: weekly opening hours, plus venue name, address, phone and email
   UPDATE venues SET admin_features = '{menus,gallery,hours_notice}' WHERE id = <VENUE_ID>;
   ```
 - [ ] Adding a feature later: build it into the site first, check it live, then add its key
-- [ ] Add the site to `docs/SITES.md` (venue id, folder, repo, domain, features on)
+- [ ] Update the site's row in `docs/SITES.md` with the features switched on
 
 ## 9. Post-Launch Checks
 
