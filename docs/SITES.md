@@ -22,6 +22,8 @@ Always on for every venue: weekly opening hours, and venue name, address, phone 
 - **Brookfield Web** (`D:\projects\websites\brookfieldweb`, repo `noodev8/brookfieldweb`): our own
   marketing site. Plain HTML, CSS and JS, with no venue row; it doesn't read from Venue Manager yet.
   Its portfolio images are of the Nags Head site, so update them when that site changes.
+- **Noodev8** (`D:\projects\websites\noodev8`, repo `noodev8/noodev8`): the limited company's site, now a minimal one-page placeholder.
+  Static HTML, no venue row, doesn't read from Venue Manager. Likely hosted on Vercel.
 
 ## Known gaps (2026-12-19)
 
