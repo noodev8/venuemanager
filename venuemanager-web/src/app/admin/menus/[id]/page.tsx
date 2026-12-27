@@ -30,8 +30,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { ArrowLeft, Save, Plus, Loader2, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useUnsavedChanges, confirmLeave, UnsavedBar } from '@/lib/unsaved-changes';
+import { ArrowLeft, Plus, Loader2, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useUnsavedChanges, confirmLeave, SaveButton, UnsavedBar } from '@/lib/unsaved-changes';
 import Link from 'next/link';
 import Image from 'next/image';
 import { cloudinaryLoader } from '@/lib/cloudinary';
@@ -281,10 +281,7 @@ function MenuEditPageContent() {
             />
             <Label htmlFor="menu-active">Active</Label>
           </div>
-          <Button onClick={handleSaveMenu} disabled={isSaving}>
-            <Save className="h-4 w-4 mr-2" />
-            {isSaving ? 'Saving...' : 'Save'}
-          </Button>
+          <SaveButton isDirty={isDirty} isSaving={isSaving} onSave={handleSaveMenu} />
         </div>
       </div>
 

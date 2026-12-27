@@ -28,8 +28,8 @@ import {
 } from '@/components/ui/dialog';
 import { SpecialFields } from '@/components/admin/special-fields';
 import { toast } from 'sonner';
-import { ArrowLeft, Save, Plus, Loader2, Trash2 } from 'lucide-react';
-import { useUnsavedChanges, confirmLeave, UnsavedBar } from '@/lib/unsaved-changes';
+import { ArrowLeft, Plus, Loader2, Trash2 } from 'lucide-react';
+import { useUnsavedChanges, confirmLeave, SaveButton, UnsavedBar } from '@/lib/unsaved-changes';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -211,10 +211,7 @@ function SpecialEditPageContent() {
           />
           <Label htmlFor="special-active">Show on website</Label>
         </div>
-        <Button onClick={handleSave} disabled={isSaving}>
-          <Save className="h-4 w-4 mr-2" />
-          {isSaving ? 'Saving...' : 'Save'}
-        </Button>
+        <SaveButton isDirty={isDirty} isSaving={isSaving} onSave={handleSave} />
       </div>
 
       {/* Text */}

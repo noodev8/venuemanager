@@ -11,8 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { Save, Plus, Trash2, Copy } from 'lucide-react';
-import { useUnsavedChanges, UnsavedBar } from '@/lib/unsaved-changes';
+import { Plus, Trash2, Copy } from 'lucide-react';
+import { useUnsavedChanges, SaveButton, UnsavedBar } from '@/lib/unsaved-changes';
 
 const DAYS = [
   'monday',
@@ -65,7 +65,9 @@ export default function HoursPage() {
           ? (res.hours as unknown as OpeningHours)
           : defaultHours;
       setHours(loaded);
-      setSavedJson(JSON.stringify(loaded));
+      // A new venue has no hours stored yet: the defaults shown still need saving
+      const nothingStored = res.return_code === 'SUCCESS' && loaded === defaultHours;
+      setSavedJson(nothingStored ? '' : JSON.stringify(loaded));
       setIsLoading(false);
     });
     return () => {
@@ -157,10 +159,7 @@ export default function HoursPage() {
             Set your regular opening hours
           </p>
         </div>
-        <Button onClick={handleSave} disabled={isSaving}>
-          <Save className="h-4 w-4 mr-2" />
-          {isSaving ? 'Saving...' : 'Save Changes'}
-        </Button>
+        <SaveButton isDirty={isDirty} isSaving={isSaving} onSave={handleSave} />
       </div>
 
       {has('hours_notice') && (

@@ -4,13 +4,11 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useFeatures } from '@/lib/features';
 import { getVenue, updateVenue, Venue } from '@/lib/api';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { Save } from 'lucide-react';
-import { useUnsavedChanges, UnsavedBar } from '@/lib/unsaved-changes';
+import { useUnsavedChanges, SaveButton, UnsavedBar } from '@/lib/unsaved-changes';
 
 export default function VenuePage() {
   const { user } = useAuth();
@@ -78,10 +76,7 @@ export default function VenuePage() {
             Manage your venue details and contact information
           </p>
         </div>
-        <Button onClick={handleSave} disabled={isSaving}>
-          <Save className="h-4 w-4 mr-2" />
-          {isSaving ? 'Saving...' : 'Save Changes'}
-        </Button>
+        <SaveButton isDirty={isDirty} isSaving={isSaving} onSave={handleSave} />
       </div>
 
       <div className="grid gap-4 md:gap-6 md:grid-cols-2">
