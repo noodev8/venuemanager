@@ -1,6 +1,6 @@
 -- Specials: tables for the /api/specials routes.
--- Additive only: no existing table or row changes. Run this BEFORE deploying
--- the API that uses it. Not applied to production yet.
+-- Additive only: no existing table or row changes.
+-- Applied to production on 2026-12-27 (backup taken, existing rows verified identical).
 
 BEGIN;
 

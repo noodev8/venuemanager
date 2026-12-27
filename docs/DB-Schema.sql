@@ -1313,6 +1313,33 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENC
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,TRUNCATE,UPDATE ON TABLES TO venuemanager_user;
 
 
+--
+-- Added after the dump: specials (2026-12-27, see specials.sql)
+--
+
+CREATE TABLE public.specials (
+    id serial PRIMARY KEY,
+    venue_id integer NOT NULL REFERENCES public.venues(id) ON DELETE CASCADE,
+    title character varying(255) NOT NULL,
+    description text,
+    availability character varying(255),            -- how long it runs, typed by the venue
+    is_active boolean DEFAULT true NOT NULL,        -- false hides it from the website
+    sort_order integer DEFAULT 0 NOT NULL,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_specials_venue ON public.specials USING btree (venue_id);
+
+CREATE TABLE public.special_images (
+    id serial PRIMARY KEY,
+    special_id integer NOT NULL REFERENCES public.specials(id) ON DELETE CASCADE,
+    storage_path character varying(255) NOT NULL,   -- relative to MEDIA_ROOT
+    sort_order integer DEFAULT 0 NOT NULL,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_special_images_special ON public.special_images USING btree (special_id);
+
+
 -- Completed on 2026-02-28 19:06:24
 
 --

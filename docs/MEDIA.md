@@ -138,7 +138,7 @@ prebuilt Linux binary, nothing to compile.
 ## Upload flow
 
 1. Admin sends the file to the API: `POST /api/media/upload_image`
-   (multipart form: `file`, `kind` = `gallery` or `menus`). Logged-in only;
+   (multipart form: `file`, `kind` = `gallery`, `menus` or `specials`). Logged-in only;
    the venue comes from the login, never from the request.
 2. API checks the real file type from its contents (JPEG, PNG or WebP only)
    and size (up to 10 MB). Rejected files are never written to disk.
