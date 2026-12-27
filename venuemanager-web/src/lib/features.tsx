@@ -13,6 +13,7 @@ import { getVenue, Venue } from './api';
 export const FEATURES = [
   'menus',
   'gallery',
+  'specials',
   'hours_notice',
   'booking_email',
   'facebook',

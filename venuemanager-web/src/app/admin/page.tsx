@@ -6,7 +6,7 @@ import { useFeatures, Feature } from '@/lib/features';
 import { getVenue, getMenus, getGallery, Venue, Menu, GalleryImage } from '@/lib/api';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
-import { UtensilsCrossed, Clock, Building2, Images, ArrowRight } from 'lucide-react';
+import { UtensilsCrossed, Clock, Building2, Images, Star, ArrowRight } from 'lucide-react';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -72,6 +72,14 @@ export default function DashboardPage() {
       href: '/admin/menus',
       color: 'bg-orange-500',
       feature: 'menus',
+    },
+    {
+      title: 'Specials',
+      description: 'Add and update your specials',
+      icon: Star,
+      href: '/admin/specials',
+      color: 'bg-pink-500',
+      feature: 'specials',
     },
     {
       title: 'Gallery',

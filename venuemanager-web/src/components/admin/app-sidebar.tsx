@@ -25,6 +25,7 @@ import {
   Building2,
   Images,
   LogOut,
+  Star,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -39,6 +40,12 @@ const menuItems: { title: string; url: string; icon: typeof LayoutDashboard; fea
     url: '/admin/menus',
     icon: UtensilsCrossed,
     feature: 'menus',
+  },
+  {
+    title: 'Specials',
+    url: '/admin/specials',
+    icon: Star,
+    feature: 'specials',
   },
   {
     title: 'Gallery',

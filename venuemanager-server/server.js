@@ -167,6 +167,20 @@ app.use('/api/gallery', deleteGalleryImageRoute);
 app.use('/api/gallery', replaceGalleryImageRoute);
 app.use('/api/gallery', reorderGalleryRoute);
 
+// Specials routes (only for venues with the 'specials' feature)
+const getSpecialsRoute = require('./routes/specials/get_specials');
+const createSpecialRoute = require('./routes/specials/create_special');
+const updateSpecialRoute = require('./routes/specials/update_special');
+const deleteSpecialRoute = require('./routes/specials/delete_special');
+const uploadSpecialImageRoute = require('./routes/specials/upload_image');
+const deleteSpecialImageRoute = require('./routes/specials/delete_image');
+app.use('/api/specials', getSpecialsRoute);
+app.use('/api/specials', createSpecialRoute);
+app.use('/api/specials', updateSpecialRoute);
+app.use('/api/specials', deleteSpecialRoute);
+app.use('/api/specials', uploadSpecialImageRoute);
+app.use('/api/specials', deleteSpecialImageRoute);
+
 // =======================================================================
 // Health Check
 // =======================================================================

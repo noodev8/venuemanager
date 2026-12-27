@@ -24,7 +24,7 @@ const config = require('../config/config');
 const { deleteImage: deleteCloudinaryImage } = require('./cloudinary');
 
 // What can be uploaded, and where each kind goes
-const KINDS = ['gallery', 'menus'];
+const KINDS = ['gallery', 'menus', 'specials'];
 const ALLOWED_FORMATS = ['jpeg', 'png', 'webp'];
 
 // Stored images are capped at this size: plenty for any screen, and keeps
@@ -34,7 +34,7 @@ const WEBP_QUALITY = 80;
 
 // A storage_path we created always looks exactly like this. Anything else
 // is rejected, which also blocks "../" tricks and other venues' folders.
-const STORAGE_PATH_PATTERN = /^venue-(\d+)\/(gallery|menus)\/[a-f0-9]{24}\.webp$/;
+const STORAGE_PATH_PATTERN = /^venue-(\d+)\/(gallery|menus|specials)\/[a-f0-9]{24}\.webp$/;
 
 /**
  * Check media storage is configured. Called before any disk operation so a
@@ -84,7 +84,7 @@ async function venueUsageBytes(venueId) {
  *
  * @param {Buffer} buffer - The uploaded file
  * @param {number} venueId - Venue the image belongs to (from the login)
- * @param {string} kind - 'gallery' or 'menus'
+ * @param {string} kind - 'gallery', 'menus' or 'specials'
  * Refused with STORAGE_LIMIT_REACHED if it would take the venue over its
  * disk allowance (MEDIA_VENUE_LIMIT_MB, default 100 MB).
  *

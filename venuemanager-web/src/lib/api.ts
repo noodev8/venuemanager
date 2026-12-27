@@ -182,12 +182,12 @@ export interface MediaUploadResult {
 
 /**
  * Upload an image file to our server. Returns its storage_path, which is
- * then passed to the gallery or menu-image route that records it.
+ * then passed to the gallery, menu-image or specials route that records it.
  * Sent as a form upload, so it doesn't go through apiCall (which sends JSON).
  */
 export async function uploadMediaImage(
   file: File,
-  kind: 'gallery' | 'menus'
+  kind: 'gallery' | 'menus' | 'specials'
 ): Promise<MediaUploadResult> {
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
   const formData = new FormData();
@@ -269,6 +269,37 @@ export async function reorderMenuImages(
   order: Array<{ id: string; sortOrder: number }>
 ) {
   return apiCall('/api/menu-images/reorder_images', { menu_id: menuId, order });
+}
+
+// Specials (logged in, this includes the ones hidden from the website)
+export async function getSpecials(venueId: number) {
+  return apiCall<{ specials: Special[] }>('/api/specials/get_specials', { venue_id: venueId });
+}
+
+export async function createSpecial(
+  venueId: number,
+  data: Pick<Special, 'title' | 'description' | 'availability'>
+) {
+  return apiCall<{ special_id: number }>('/api/specials/create_special', { venue_id: venueId, ...data });
+}
+
+export async function updateSpecial(specialId: number, data: Partial<Omit<Special, 'id' | 'images'>>) {
+  return apiCall('/api/specials/update_special', { special_id: specialId, ...data });
+}
+
+export async function deleteSpecial(specialId: number) {
+  return apiCall('/api/specials/delete_special', { special_id: specialId });
+}
+
+export async function uploadSpecialImage(specialId: number, storagePath: string) {
+  return apiCall<{ image_id: number }>('/api/specials/upload_image', {
+    special_id: specialId,
+    storage_path: storagePath,
+  });
+}
+
+export async function deleteSpecialImage(imageId: number) {
+  return apiCall('/api/specials/delete_image', { image_id: imageId });
 }
 
 // Types
@@ -448,6 +479,22 @@ export interface PageSection {
   image?: string;
   layout?: 'text-only' | 'image-left' | 'image-right';
   sortOrder: number;
+}
+
+export interface SpecialImage {
+  id: string;
+  imageUrl: string;
+  sortOrder: number;
+}
+
+export interface Special {
+  id: string;
+  title: string;
+  description?: string;
+  availability?: string; // how long it runs, typed by the venue
+  isActive: boolean;
+  sortOrder: number;
+  images: SpecialImage[];
 }
 
 export interface GalleryImage {

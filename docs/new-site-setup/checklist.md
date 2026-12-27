@@ -92,7 +92,7 @@ VALUES (
 The admin only shows an option if the venue's `admin_features` switches it on. A new venue starts
 with the basics: weekly opening hours, plus venue name, address, phone and email. Everything else is off.
 
-- [ ] List the optional features the site actually shows. Keys: `menus`, `gallery`, `hours_notice`
+- [ ] List the optional features the site actually shows. Keys: `menus`, `gallery`, `specials`, `hours_notice`
       (Special Notice), `booking_email`, `facebook`, `instagram`, `tripadvisor`
       (defined in `venuemanager-web/src/lib/features.tsx`)
 - [ ] For each one, change it in the admin and check it appears on the live site

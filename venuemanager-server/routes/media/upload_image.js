@@ -9,13 +9,13 @@ Purpose: Stores an uploaded image on our own disk and returns its
          Each venue has a disk allowance (MEDIA_VENUE_LIMIT_MB, default
          100 MB); uploads past it get STORAGE_LIMIT_REACHED.
          This only stores the file: the admin then passes storage_path
-         to the gallery or menu-image route that records it.
+         to the gallery, menu-image or specials route that records it.
          See docs/MEDIA.md.
 =======================================================================
 Request Payload (form fields):
 {
   "file": <image file>,                // file, required: JPG, PNG or WebP, max 10 MB
-  "kind": "gallery"                    // string, required: "gallery" or "menus"
+  "kind": "gallery"                    // string, required: "gallery", "menus" or "specials"
 }
 
 Success Response:
