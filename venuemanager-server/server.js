@@ -14,6 +14,9 @@ const config = require('./config/config');
 // Initialize Express
 const app = express();
 
+// nginx on the same server is the only proxy: take the client IP from its X-Forwarded-For
+app.set('trust proxy', 'loopback');
+
 // =======================================================================
 // Middleware
 // =======================================================================
@@ -209,13 +212,22 @@ app.get('/health', (req, res) => {
 app.use((req, res) => {
   res.status(200).json({
     return_code: 'ROUTE_NOT_FOUND',
-    message: `Route ${req.method} ${req.path} not found`
+    message: 'Route not found'
   });
 });
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err);
+  // A body that can't be read (bad JSON, too large) is the caller's fault, not ours.
+  // Log one line only: body-parser errors carry the raw body, and scanners send attack payloads.
+  if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') {
+    console.warn(`Bad request body (${err.type}) ${req.method} ${req.path} from ${req.ip}`);
+    return res.status(200).json({
+      return_code: 'INVALID_REQUEST',
+      message: 'Request body could not be read'
+    });
+  }
+  console.error(`Unhandled error ${req.method} ${req.path}:`, err.stack || err.message || err);
   res.status(200).json({
     return_code: 'SERVER_ERROR',
     message: 'An unexpected error occurred'

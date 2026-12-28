@@ -46,7 +46,7 @@ Every API response must include a `return_code` field:
 Use descriptive, machine-readable return codes:
 - `SUCCESS` - Operation completed successfully
 - `MISSING_FIELDS` - Required fields are missing
-- `INVALID_*` - Validation failed (e.g., `INVALID_EMAIL`, `INVALID_PASSWORD`)
+- `INVALID_*` - Validation failed (e.g., `INVALID_EMAIL`, `INVALID_PASSWORD`; `INVALID_REQUEST` when the request body can't be read at all)
 - `NOT_FOUND` - Resource not found (e.g., `USER_NOT_FOUND`, `EVENT_NOT_FOUND`)
 - `UNAUTHORIZED` - Authentication required or failed
 - `FORBIDDEN` - User doesn't have permission
