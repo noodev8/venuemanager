@@ -86,6 +86,18 @@ VALUES (
       which keeps old data until a rebuild). There is no Publish button: admin changes reach the
       site through this 5-minute refresh. `next build` should list each page with Revalidate 5m.
 - [ ] Deploy and verify all pages load
+- [ ] Connect the domain in Vercel and note the main address (with or without `www`; the other redirects to it)
+
+### Google (before calling a site finished)
+
+What each one is for, and what to do when a site changes later: `docs/SEO.md`.
+
+- [ ] `src/lib/site.ts` with the main address, and `metadataBase` plus `alternates: { canonical: './' }` in the root layout
+- [ ] `src/app/sitemap.ts` listing every page linked in the menu, and `src/app/robots.ts` pointing to it
+- [ ] A different title and description for each page
+- [ ] Structured data (JSON-LD) for hours, address and phone, built from Venue Manager data. Inglenook's `layout.tsx` is a good example
+- [ ] Put the main address in the site's "Live at" column in `docs/SITES.md`, then run `npm run seo` (in `venuemanager-server`) until it says "All good"
+- [ ] Google Search Console: add the main address, verify, submit `sitemap.xml`, request indexing for the home page
 
 ## 8. Admin Features (what the owner sees)
 

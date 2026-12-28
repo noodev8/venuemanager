@@ -3,6 +3,7 @@
 Every website that reads from Venue Manager. Each one lives in its own project and repo; this is
 the only place that links a venue id to its site. Add a row when a new site is set up
 (see `new-site-setup/checklist.md`), and keep the features column in step with `venues.admin_features`.
+`npm run seo` reads the "Live at" addresses from this file (see `SEO.md`).
 
 | Venue id | Venue | Folder | Repo | Live at | Admin features on | Status |
 |---|---|---|---|---|---|---|
@@ -20,7 +21,7 @@ Always on for every venue: weekly opening hours, and venue name, address, phone 
 ## Our own sites
 
 - **Brookfield Web** (`D:\projects\websites\brookfieldweb`, repo `noodev8/brookfieldweb`): our own
-  marketing site. Plain HTML, CSS and JS, with no venue row; it doesn't read from Venue Manager yet.
+  marketing site. Live at `www.brookfieldweb.co.uk`. Plain HTML, CSS and JS, with no venue row; it doesn't read from Venue Manager yet.
   Its portfolio images are of the Nags Head site, so update them when that site changes.
 - **Noodev8** (`D:\projects\websites\noodev8`, repo `noodev8/noodev8`): the limited company's site, now a minimal one-page placeholder.
   Static HTML, no venue row, doesn't read from Venue Manager. Likely hosted on Vercel.

@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "videos": "node worker/videos.js",
     "activity": "node scripts/activity.js",
+    "seo": "node scripts/seo.js",
     "lint": "eslint ."
   },
   "dependencies": {

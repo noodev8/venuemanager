@@ -16,6 +16,8 @@ module.exports = [
         fetch: 'readonly', // built into Node 18+
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
+        URL: 'readonly',
+        AbortSignal: 'readonly',
       },
     },
     rules: {
