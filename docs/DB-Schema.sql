@@ -1406,6 +1406,17 @@ CREATE TABLE public.activity_log (
 CREATE INDEX idx_activity_log_day ON public.activity_log USING btree (day);
 
 
+-- Visit totals for the websites: one row per venue, day and action, with a count (see docs/VISITS.md).
+-- Nothing about who visited. Rows older than 25 months are deleted by the API.
+CREATE TABLE public.visit_log (
+    venue_id integer NOT NULL REFERENCES public.venues(id) ON DELETE CASCADE,
+    day date NOT NULL,                              -- UK date
+    action character varying(80) NOT NULL,          -- e.g. 'from/google', 'page/menus', 'tap/call'
+    count integer DEFAULT 1 NOT NULL,
+    PRIMARY KEY (venue_id, day, action)
+);
+
+
 -- Completed on 2026-02-28 19:06:24
 
 --

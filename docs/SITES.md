@@ -3,7 +3,8 @@
 Every website that reads from Venue Manager. Each one lives in its own project and repo; this is
 the only place that links a venue id to its site. Add a row when a new site is set up
 (see `new-site-setup/checklist.md`), and keep the features column in step with `venues.admin_features`.
-`npm run seo` reads the "Live at" addresses from this file (see `SEO.md`).
+`npm run seo` reads the "Live at" addresses from this file (see `SEO.md`). What each site's visit counting
+includes is in `venuemanager-server/visits/sites.js` (see `VISITS.md`).
 
 | Venue id | Venue | Folder | Repo | Live at | Admin features on | Status |
 |---|---|---|---|---|---|---|

@@ -25,4 +25,15 @@ module.exports = [
       'no-console': 'off',
     },
   },
+  {
+    // Runs in visitors' browsers, not on the server
+    files: ['visits/browser.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        window: 'readonly', document: 'readonly', navigator: 'readonly', location: 'readonly', history: 'readonly',
+        localStorage: 'readonly', performance: 'readonly', URLSearchParams: 'readonly',
+      },
+    },
+  },
 ];

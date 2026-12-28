@@ -46,6 +46,12 @@ module.exports = {
     months: parseInt(process.env.ACTIVITY_MONTHS) || 12
   },
 
+  // Visit totals for the websites (see docs/VISITS.md): how many months to keep.
+  // Just over two years, so any month can be compared with the same one a year before.
+  visits: {
+    months: parseInt(process.env.VISIT_MONTHS) || 25
+  },
+
   // Videos venues make for themselves (see videos/index.js and worker/)
   // root:          folder for their photos and finished videos, never inside MEDIA_ROOT
   // origin:        names this machine; its worker only makes videos asked for here,

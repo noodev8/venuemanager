@@ -100,6 +100,15 @@ What each one is for, and what to do when a site changes later: `docs/SEO.md`.
 - [ ] Put the main address in the site's "Live at" column in `docs/SITES.md`, then run `npm run seo` (in `venuemanager-server`) until it says "All good"
 - [ ] Google Search Console: add the main address, verify, submit `sitemap.xml`, request indexing for the home page
 
+### Visit counting
+
+How it works: `docs/VISITS.md`.
+
+- [ ] Add the site to `venuemanager-server/visits/sites.js`: main address, every page, and only the taps it has
+      (e.g. leave out `book` if there is no online booking). Deploy the API
+- [ ] Load the script in the root layout, and add the one-line notice to the footer (both in `docs/VISITS.md`)
+- [ ] Check a visit shows in `npm run visits -- <VENUE_ID>`, then open the site with `?dontcount` on our own devices
+
 ## 8. Admin Features (what the owner sees)
 
 The admin only shows an option if the venue's `admin_features` switches it on. A new venue starts

@@ -59,6 +59,10 @@ app.use('/api/auth', loginRoute);
 const openPageRoute = require('./routes/activity/open_page');
 app.use('/api/activity', openPageRoute);
 
+// Visit counting for the websites: public, no login (see docs/VISITS.md)
+const countVisitsRoute = require('./routes/visits/count');
+app.use('/api/visits', countVisitsRoute);
+
 // Venue routes
 const getVenueRoute = require('./routes/venue/get_venue');
 const updateVenueRoute = require('./routes/venue/update_venue');

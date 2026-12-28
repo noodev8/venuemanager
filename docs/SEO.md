@@ -18,7 +18,7 @@ wrong or missing main addresses, missing structured data, and opening hours that
 
 | Change | Also do |
 |---|---|
-| Add a page | Add it to the sitemap, and give it its own title and description |
+| Add a page | Add it to the sitemap, give it its own title and description, and add it to `visits/sites.js` (see `VISITS.md`) |
 | Remove or rename a page | Take the old address out of the sitemap |
 | A fact changes (rooms, awards, what they serve) | Look for it in the titles and descriptions too |
 | New domain | Change the site's main address (`src/lib/site.ts`), update `docs/SITES.md`, add the new address in Search Console |
