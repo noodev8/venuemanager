@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "videos": "node worker/videos.js",
     "lint": "eslint ."
   },
   "dependencies": {

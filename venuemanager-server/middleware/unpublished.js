@@ -13,6 +13,7 @@ const EXCLUDED_PATTERNS = [
   '/deploy_venue',
   '/sign_upload',
   '/api/media/', // storing a file isn't a content change; recording it is
+  '/api/videos/', // videos never appear on the website
   '/health',
   '/get_publish_status',
 ];

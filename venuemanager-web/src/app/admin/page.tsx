@@ -6,7 +6,7 @@ import { useFeatures, Feature } from '@/lib/features';
 import { getVenue, getMenus, getGallery, Venue, Menu, GalleryImage } from '@/lib/api';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
-import { UtensilsCrossed, Clock, Building2, Images, Star, ArrowRight } from 'lucide-react';
+import { UtensilsCrossed, Clock, Building2, Images, Star, Clapperboard, ArrowRight } from 'lucide-react';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -88,6 +88,14 @@ export default function DashboardPage() {
       href: '/admin/gallery',
       color: 'bg-purple-500',
       feature: 'gallery',
+    },
+    {
+      title: 'Videos',
+      description: 'Make a short video to share',
+      icon: Clapperboard,
+      href: '/admin/videos',
+      color: 'bg-red-500',
+      feature: 'videos',
     },
     {
       title: 'Opening Hours',

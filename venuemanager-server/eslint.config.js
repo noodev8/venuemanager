@@ -14,6 +14,8 @@ module.exports = [
         __dirname: 'readonly',
         exports: 'readonly',
         fetch: 'readonly', // built into Node 18+
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
       },
     },
     rules: {

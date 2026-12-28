@@ -12,7 +12,7 @@ interface ApiResponse<T = unknown> {
 }
 
 // Endpoints that don't represent content mutations
-const READ_ONLY_PATTERNS = ['/get_', '/login', '/sign_upload'];
+const READ_ONLY_PATTERNS = ['/get_', '/login', '/sign_upload', '/api/videos/'];
 
 async function apiCall<T>(endpoint: string, data?: object): Promise<ApiResponse<T>> {
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
@@ -208,6 +208,48 @@ export async function uploadMediaImage(
       message: 'Network error - please check your connection',
     };
   }
+}
+
+// Videos
+export async function getVideos() {
+  return apiCall('/api/videos/get_videos') as Promise<unknown> as Promise<VideosResult>;
+}
+
+/** The video as a web page, for the live preview. */
+export async function previewVideo(
+  request: VideoRequest
+): Promise<{ return_code: string; message?: string; field?: string; html?: string }> {
+  const res = await apiCall<string>('/api/videos/preview_video', request);
+  return { ...res, html: res.html?.replaceAll('{{API}}', API_URL) };
+}
+
+export async function createVideo(request: VideoRequest) {
+  return apiCall<number>('/api/videos/create_video', request);
+}
+
+/** Set the venue's one video photo, replacing the last. */
+export async function uploadVideoPhoto(
+  file: File
+): Promise<{ return_code: string; message?: string; photo?: VideoPhoto }> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+  const formData = new FormData();
+  formData.append('file', file);
+  try {
+    const response = await fetch(`${API_URL}/api/videos/upload_photo`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    });
+    return await response.json();
+  } catch (error) {
+    console.error('Video photo upload failed:', error);
+    return { return_code: 'NETWORK_ERROR', message: 'Network error - please check your connection' };
+  }
+}
+
+/** Full address of a video photo or download, from the path the API gives. */
+export function videoFileUrl(path: string) {
+  return `${API_URL}${path}`;
 }
 
 // Gallery
@@ -503,4 +545,60 @@ export interface GalleryImage {
   cloudinaryPublicId: string | null; // null for images stored on our server
   caption: string;
   sortOrder: number;
+}
+
+export interface VideoTemplate {
+  id: string;
+  name: string;
+  description: string;
+  duration: number; // seconds
+  restAt: number; // moment the preview waits on, in seconds
+  minPhoto: number; // shortest side the photo needs, in pixels
+  maxZoom: number; // 1 when it has no zoom
+  spots: string[]; // a label for each point to mark on the photo
+  fields: { key: string; label: string; max: number; kind?: 'phone'; value: string }[];
+  options: { key: string; label: string; choices: VideoChoice[]; value: string }[];
+}
+
+export interface VideoChoice {
+  id: string;
+  label: string;
+  audio?: string; // address of a music track
+}
+
+export interface VideoPhoto {
+  url: string;
+  width: number;
+  height: number;
+}
+
+export interface VideoSpot {
+  x: number; // 0 to 1 across the photo
+  y: number; // 0 to 1 down the photo
+}
+
+export interface VideoRequest {
+  template: string;
+  text: Record<string, string>;
+  options: Record<string, string>;
+  spots: VideoSpot[];
+  zoom: number;
+}
+
+export interface Video {
+  id: number;
+  template: string;
+  status: 'queued' | 'rendering' | 'ready' | 'failed';
+  createdAt: string;
+  expiresAt: string | null;
+  downloadUrl: string | null;
+}
+
+export interface VideosResult {
+  return_code: string;
+  message?: string;
+  templates: VideoTemplate[];
+  photo: VideoPhoto | null;
+  allowance: { limit: number; used: number; left: number; resetsAt: string };
+  videos: Video[];
 }

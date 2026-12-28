@@ -1,0 +1,8 @@
+{
+  "name": "venuemanager-video-engine",
+  "private": true,
+  "description": "HyperFrames, used only by the video worker. Kept apart so the API never loads or installs it.",
+  "dependencies": {
+    "hyperframes": "0.10.79"
+  }
+}

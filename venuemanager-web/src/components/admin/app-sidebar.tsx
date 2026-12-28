@@ -26,6 +26,7 @@ import {
   Images,
   LogOut,
   Star,
+  Clapperboard,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -52,6 +53,12 @@ const menuItems: { title: string; url: string; icon: typeof LayoutDashboard; fea
     url: '/admin/gallery',
     icon: Images,
     feature: 'gallery',
+  },
+  {
+    title: 'Videos',
+    url: '/admin/videos',
+    icon: Clapperboard,
+    feature: 'videos',
   },
   {
     title: 'Opening Hours',

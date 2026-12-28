@@ -6,7 +6,8 @@ import { getVenue, Venue } from './api';
 
 /*
  * Optional admin options, switched on per venue (venues.admin_features).
- * Only switch one on once that venue's website shows it.
+ * Only switch one on once that venue's website shows it (or, for videos, once
+ * the venue has a look in venuemanager-server/videos/brands.js).
  * Always on, not listed here: weekly opening hours, and venue name,
  * address, phone and email.
  */
@@ -14,6 +15,7 @@ export const FEATURES = [
   'menus',
   'gallery',
   'specials',
+  'videos',
   'hours_notice',
   'booking_email',
   'facebook',

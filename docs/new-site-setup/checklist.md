@@ -101,6 +101,8 @@ with the basics: weekly opening hours, plus venue name, address, phone and email
   UPDATE venues SET admin_features = '{menus,gallery,hours_notice}' WHERE id = <VENUE_ID>;
   ```
 - [ ] Adding a feature later: build it into the site first, check it live, then add its key
+- [ ] `videos` is different: it never shows on the website. Before switching it on, the venue needs its look
+      in `venuemanager-server/videos/brands.js` and an animated round logo in `videos/logos` (see `docs/VIDEOS.md`)
 - [ ] Update the site's row in `docs/SITES.md` with the features switched on
 
 ## 9. Post-Launch Checks

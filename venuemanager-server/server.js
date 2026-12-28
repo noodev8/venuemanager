@@ -181,6 +181,18 @@ app.use('/api/specials', deleteSpecialRoute);
 app.use('/api/specials', uploadSpecialImageRoute);
 app.use('/api/specials', deleteSpecialImageRoute);
 
+// Video routes (only for venues with the 'videos' feature)
+const getVideosRoute = require('./routes/videos/get_videos');
+const uploadVideoPhotoRoute = require('./routes/videos/upload_photo');
+const previewVideoRoute = require('./routes/videos/preview_video');
+const createVideoRoute = require('./routes/videos/create_video');
+const videoFilesRoute = require('./routes/videos/files');
+app.use('/api/videos', getVideosRoute);
+app.use('/api/videos', uploadVideoPhotoRoute);
+app.use('/api/videos', previewVideoRoute);
+app.use('/api/videos', createVideoRoute);
+app.use('/api/videos', videoFilesRoute);
+
 // =======================================================================
 // Health Check
 // =======================================================================
