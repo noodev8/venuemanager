@@ -92,7 +92,8 @@ VALUES (
 
 What each one is for, and what to do when a site changes later: `docs/SEO.md`.
 
-- [ ] `src/lib/site.ts` with the main address, and `metadataBase` plus `alternates: { canonical: './' }` in the root layout
+- [ ] `src/lib/site.ts` with the main address, and `metadataBase` plus `alternates: { canonical: './' }` in the root layout.
+      The home page needs its own `canonical: '/'`, or Vercel turns it into `/index` when it refreshes the page
 - [ ] `src/app/sitemap.ts` listing every page linked in the menu, and `src/app/robots.ts` pointing to it
 - [ ] A different title and description for each page
 - [ ] Structured data (JSON-LD) for hours, address and phone, built from Venue Manager data. Inglenook's `layout.tsx` is a good example
