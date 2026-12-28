@@ -1,7 +1,7 @@
 # Videos
 
-Venues make their own short videos in the admin: pick a style, add a photo and words, press Create, and
-download the MP4 when it's ready. Switched on per venue with `videos` in `venues.admin_features`.
+Venues make their own short videos in the admin: pick a style, add a photo and words, press Create video
+or Create image, and download the MP4 or JPG when it's ready. Switched on per venue with `videos` in `venues.admin_features`.
 
 ## How it works
 
@@ -10,20 +10,23 @@ download the MP4 when it's ready. Switched on per venue with `videos` in `venues
   sends; `brands.js` holds each venue's fixed look and its colour sets.
 - **API** (`routes/videos/`): the photo, the preview, asking for a video, and downloads.
 - **Worker** (`worker/videos.js`): a separate program that films one video at a time with HyperFrames.
+  An image is one still of the same page, at the moment the preview rests on (`restAt`).
   Start it with `npm run videos`. It needs FFmpeg, and HyperFrames from `npm install --prefix video-engine`.
-- **Tables**: `videos` (the queue and the results), `video_photos` (each venue's one photo),
-  `venue_allowances` (see below). SQL in `docs/videos.sql`.
+- **Tables**: `videos` (the queue and the results; `kind` is video or image), `video_photos` (each venue's one photo),
+  `venue_allowances` (see below). SQL in `docs/videos.sql`
+  and `docs/activity-and-images.sql`.
 
 ## Limits
 
-- 4 videos per venue per week, from Monday 00:00 UK time. Failed videos don't count. One at a time each.
+- 4 videos and 10 images per venue per week, from Monday 00:00 UK time. Failed ones don't count. One at a
+  time each, of either kind.
 - `utils/allowance.js` is the shared check for any limited feature. A row in `venue_allowances` replaces the
   normal limit for one venue, so a payment system only has to add a row:
   `INSERT INTO venue_allowances (venue_id, feature, amount, ends_at) VALUES (2, 'videos', 10, '2027-02-01');`
 - Photos: JPG, PNG or WebP, up to 10 MB, at least 1080 x 1080, 20 changes a day.
 - Downloads and plays: 200 requests per venue per hour (browsers use several to play a video once).
 - Text: English letters, numbers and simple punctuation, with a length limit per box.
-- Finished videos show a date 7 days ahead. Nothing deletes them yet.
+- Finished videos and images show a date 7 days ahead. Nothing deletes them yet.
 
 ## Settings (`venuemanager-server/.env`)
 
@@ -39,7 +42,8 @@ Without the first two, the feature reports that it isn't set up and nothing else
 
 ## Adding things
 
-- **Venue**: an entry in `brands.js` and a logo SVG in `logos/`. The logo's animation delays must be
+- **Venue**: an entry in `brands.js`, with 2 or 3 colour sets taken from the venue's website and logo, and a
+  logo SVG in `logos/`. Venues pick from these sets rather than any colour, so the words stay readable. The logo's animation delays must be
   `calc(var(--d,0s) - var(--t,0s))`, so a template can choose when it starts.
 - **Template**: a file in `templates/`, listed in `index.js`. The admin needs no change.
 - **Font**: a file in `fonts/`, an entry in `kit.js`, and its letter widths in `fonts/widths.json`

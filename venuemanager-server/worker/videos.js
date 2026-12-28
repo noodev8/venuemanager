@@ -3,7 +3,8 @@
 Video worker
 =======================================================================
 A separate program from the API: takes the oldest waiting video, makes it
-with HyperFrames, and goes back for the next. One at a time.
+with HyperFrames, and goes back for the next. One at a time. An image is
+one still of the same page, at the moment the preview rests on.
 
 Start: npm run videos   (needs the same .env as the API, plus FFmpeg and
        HyperFrames: npm install --prefix video-engine)
@@ -23,6 +24,7 @@ const config = require('../config/config');
 const { query, getClient, pool } = require('../database');
 const { isConfigured, fullPath, newPath, releasePhoto } = require('../utils/videos');
 const { getBrand, allTemplates, build } = require('../videos');
+const { WIDTH, HEIGHT } = require('../videos/kit');
 const { NO_MUSIC, trackFile } = require('../videos/music');
 
 const WAIT_MS = 5000;
@@ -45,8 +47,8 @@ function stopRender(child) {
   }
 }
 
-/** Run HyperFrames on a folder. Rejects if it fails or takes too long. */
-function render(dir, output) {
+/** Run HyperFrames in a folder. Rejects if it fails or takes too long. */
+function hyperframes(dir, args) {
   return new Promise((resolve, reject) => {
     // Only what it needs: no database password or login secret
     const keep = ['PATH', 'Path', 'HOME', 'USERPROFILE', 'LOCALAPPDATA', 'APPDATA', 'SystemRoot', 'TEMP', 'TMP', 'TMPDIR',
@@ -62,7 +64,7 @@ function render(dir, output) {
 
     const child = spawn(
       process.execPath,
-      [engine, 'render', dir, '--output', output, '--workers', '1', '--max-bitrate', '6M', '--no-best-effort', '--quiet'],
+      [engine, ...args],
       { cwd: dir, env, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }
     );
     rendering = child;
@@ -114,7 +116,40 @@ function videoSeconds(file) {
   });
 }
 
-/** Make one video. Throws if anything is wrong with the result. */
+/** Film the page in a folder. Returns the finished file. */
+async function makeVideo(dir, template, { music }) {
+  let made = path.join(dir, 'video.mp4');
+  await hyperframes(dir, ['render', dir, '--output', made, '--workers', '1', '--max-bitrate', '6M', '--no-best-effort', '--quiet']);
+
+  if (music !== NO_MUSIC) {
+    const track = trackFile(music);
+    if (!track) throw new Error(`Music file missing: ${music}`);
+    const silent = made;
+    made = path.join(dir, 'with-music.mp4');
+    await addMusic(silent, track, template.duration, made);
+  }
+
+  const seconds = await videoSeconds(made);
+  if (!(Math.abs(seconds - template.duration) < 0.5)) {
+    throw new Error(`Video is ${seconds}s long, expected ${template.duration}s`);
+  }
+  return made;
+}
+
+/** Take a still of the page in a folder. Returns the finished file. */
+async function makeImage(dir, template) {
+  const stills = path.join(dir, 'stills');
+  await hyperframes(dir, ['snapshot', dir, '--at', String(template.restAt), '--no-end', '--keep', '--output', stills, '--no-browser-gpu']);
+  const still = (await fs.readdir(stills)).find((name) => name.endsWith('.png'));
+  if (!still) throw new Error('No image was made');
+
+  const made = path.join(dir, 'image.jpg');
+  const { width, height } = await sharp(path.join(stills, still)).flatten().jpeg({ quality: 92 }).toFile(made);
+  if (width !== WIDTH || height !== HEIGHT) throw new Error(`Image is ${width} x ${height}`);
+  return made;
+}
+
+/** Make one video or image. Throws if anything is wrong with the result. */
 async function make(video) {
   const template = allTemplates.find((t) => t.id === video.template);
   const brand = getBrand(video.venue_id);
@@ -135,24 +170,10 @@ async function make(video) {
     }
     await fs.writeFile(path.join(dir, 'index.html'), html);
 
-    let made = path.join(dir, 'video.mp4');
-    await render(dir, made);
+    const isImage = video.kind === 'image';
+    const made = isImage ? await makeImage(dir, template) : await makeVideo(dir, template, video.content.options);
 
-    const { music } = video.content.options;
-    if (music !== NO_MUSIC) {
-      const track = trackFile(music);
-      if (!track) throw new Error(`Music file missing: ${music}`);
-      const silent = made;
-      made = path.join(dir, 'with-music.mp4');
-      await addMusic(silent, track, template.duration, made);
-    }
-
-    const seconds = await videoSeconds(made);
-    if (!(Math.abs(seconds - template.duration) < 0.5)) {
-      throw new Error(`Video is ${seconds}s long, expected ${template.duration}s`);
-    }
-
-    const filePath = await newPath(video.venue_id, 'videos');
+    const filePath = await newPath(video.venue_id, isImage ? 'images' : 'videos');
     await fs.copyFile(made, fullPath(filePath));
     return { filePath, bytes: (await fs.stat(made)).size };
   } finally {
@@ -167,7 +188,7 @@ async function next() {
     `UPDATE videos SET status = 'rendering', started_at = now(), attempts = attempts + 1
       WHERE id = (SELECT id FROM videos WHERE origin = $1 AND status = 'queued'
                    ORDER BY created_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)
-      RETURNING id, venue_id, template, content, photo_path, attempts`,
+      RETURNING id, venue_id, kind, template, content, photo_path, attempts`,
     [origin]
   );
   return result.rows[0] || null;
@@ -183,7 +204,7 @@ async function handle(video) {
         WHERE id = $1`,
       [video.id, filePath, bytes, expiryDays]
     );
-    log(`Video ${video.id} (${video.template}) ready in ${Math.round((Date.now() - started) / 1000)}s, ${Math.round(bytes / 1024)} KB`);
+    log(`${video.kind} ${video.id} (${video.template}) ready in ${Math.round((Date.now() - started) / 1000)}s, ${Math.round(bytes / 1024)} KB`);
   } catch (error) {
     // Stopped by us: put it back for the next start
     const status = stopping && video.attempts < MAX_ATTEMPTS ? 'queued' : 'failed';
@@ -192,7 +213,7 @@ async function handle(video) {
         WHERE id = $1`,
       [video.id, status, String(error.message).slice(0, 2000)]
     );
-    log(`Video ${video.id} (${video.template}) ${status}: ${error.message}`);
+    log(`${video.kind} ${video.id} (${video.template}) ${status}: ${error.message}`);
   }
   await releasePhoto(video.photo_path);
 }

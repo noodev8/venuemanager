@@ -41,6 +41,11 @@ module.exports = {
     venueLimitMb: parseInt(process.env.MEDIA_VENUE_LIMIT_MB) || 100
   },
 
+  // Activity log (see utils/activity.js): how many months to keep
+  activity: {
+    months: parseInt(process.env.ACTIVITY_MONTHS) || 12
+  },
+
   // Videos venues make for themselves (see videos/index.js and worker/)
   // root:          folder for their photos and finished videos, never inside MEDIA_ROOT
   // origin:        names this machine; its worker only makes videos asked for here,

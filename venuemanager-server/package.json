@@ -7,6 +7,7 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "videos": "node worker/videos.js",
+    "activity": "node scripts/activity.js",
     "lint": "eslint ."
   },
   "dependencies": {

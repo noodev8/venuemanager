@@ -37,6 +37,7 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const router = express.Router();
 const { query } = require('../../database');
+const { recordActivity } = require('../../utils/activity');
 const { generateToken } = require('../../middleware/auth');
 
 router.post('/login', async (req, res) => {
@@ -85,6 +86,8 @@ router.post('/login', async (req, res) => {
       'UPDATE app_user SET last_login = CURRENT_TIMESTAMP WHERE id = $1',
       [user.id]
     );
+
+    recordActivity(user.venue_id, user.id, 'login');
 
     // Generate JWT token
     const token = generateToken(user.id);

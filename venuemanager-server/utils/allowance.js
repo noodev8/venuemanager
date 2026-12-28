@@ -18,19 +18,20 @@ const { query } = require('../database');
 // Weeks start on Monday at midnight, UK time
 const WEEK_START = `date_trunc('week', now() AT TIME ZONE 'Europe/London')`;
 
+// Videos and images are rows of the same table. Failed ones don't count.
+// Each machine counts only its own (see config.videos.origin).
+const countMade = (kind) => async (run, venueId, since, { origin }) => {
+  const result = await run(
+    `SELECT COUNT(*)::int AS used FROM videos
+      WHERE venue_id = $1 AND origin = $2 AND created_at >= $3 AND kind = $4 AND status <> 'failed'`,
+    [venueId, origin, since, kind]
+  );
+  return result.rows[0].used;
+};
+
 const LIMITS = {
-  videos: {
-    perWeek: 4,
-    // Failed videos don't count. Each machine counts only its own (see config.videos.origin).
-    countUsed: async (run, venueId, since, { origin }) => {
-      const result = await run(
-        `SELECT COUNT(*)::int AS used FROM videos
-          WHERE venue_id = $1 AND origin = $2 AND created_at >= $3 AND status <> 'failed'`,
-        [venueId, origin, since]
-      );
-      return result.rows[0].used;
-    }
-  }
+  videos: { perWeek: 4, countUsed: countMade('video') },
+  images: { perWeek: 10, countUsed: countMade('image') }
 };
 
 /**

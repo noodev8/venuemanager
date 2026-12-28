@@ -7,6 +7,7 @@ and the files under VIDEO_ROOT.
 
   VIDEO_ROOT/venue-<id>/photos/<random>.jpg   the venue's current photo
   VIDEO_ROOT/venue-<id>/videos/<random>.mp4   finished videos
+  VIDEO_ROOT/venue-<id>/images/<random>.jpg   finished images
   VIDEO_ROOT/music/<track>.mp3                see videos/music.js
 
 Kept apart from MEDIA_ROOT, so videos don't use up a venue's image
@@ -30,7 +31,7 @@ const MAX_PHOTO = 2600;
 const MAX_PIXELS = 60 * 1000 * 1000;
 
 // The only paths we ever create. Anything else is refused, which also blocks "../" tricks.
-const PATH_PATTERN = /^venue-\d+\/(photos\/[a-f0-9]{24}\.jpg|videos\/[a-f0-9]{24}\.mp4)$/;
+const PATH_PATTERN = /^venue-\d+\/((photos|images)\/[a-f0-9]{24}\.jpg|videos\/[a-f0-9]{24}\.mp4)$/;
 
 /** Is this server set up for videos? */
 const isConfigured = () => Boolean(config.videos.root && config.videos.origin);
@@ -64,7 +65,7 @@ function fullPath(storagePath) {
 
 /** A new random path for a venue, with its folder created. */
 async function newPath(venueId, kind) {
-  const extension = kind === 'photos' ? 'jpg' : 'mp4';
+  const extension = kind === 'videos' ? 'mp4' : 'jpg';
   const storagePath = `venue-${venueId}/${kind}/${crypto.randomBytes(12).toString('hex')}.${extension}`;
   await fs.mkdir(path.dirname(fullPath(storagePath)), { recursive: true });
   return storagePath;

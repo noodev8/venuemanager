@@ -43,6 +43,10 @@ app.use((req, res, next) => {
 const unpublishedMiddleware = require('./middleware/unpublished');
 app.use(unpublishedMiddleware);
 
+// Count what venues do, to see which features are used
+const activityMiddleware = require('./middleware/activity');
+app.use(activityMiddleware);
+
 // =======================================================================
 // Routes
 // =======================================================================
@@ -50,6 +54,10 @@ app.use(unpublishedMiddleware);
 // Auth routes
 const loginRoute = require('./routes/auth/login');
 app.use('/api/auth', loginRoute);
+
+// Activity routes
+const openPageRoute = require('./routes/activity/open_page');
+app.use('/api/activity', openPageRoute);
 
 // Venue routes
 const getVenueRoute = require('./routes/venue/get_venue');

@@ -103,6 +103,8 @@ with the basics: weekly opening hours, plus venue name, address, phone and email
 - [ ] Adding a feature later: build it into the site first, check it live, then add its key
 - [ ] `videos` is different: it never shows on the website. Before switching it on, the venue needs its look
       in `venuemanager-server/videos/brands.js` and an animated round logo in `videos/logos` (see `docs/VIDEOS.md`)
+- [ ] For `videos`, choose 2 or 3 colour sets from the venue's website and logo, best one first. A logo alone
+      may not be enough: the Nags Head's is black and white, and its burgundy comes from the website
 - [ ] Update the site's row in `docs/SITES.md` with the features switched on
 
 ## 9. Post-Launch Checks

@@ -14,6 +14,7 @@ const EXCLUDED_PATTERNS = [
   '/sign_upload',
   '/api/media/', // storing a file isn't a content change; recording it is
   '/api/videos/', // videos never appear on the website
+  '/api/activity/',
   '/health',
   '/get_publish_status',
 ];
@@ -32,7 +33,8 @@ function unpublishedMiddleware(req, res, next) {
       body.return_code === 'SUCCESS' &&
       req.user &&
       req.user.venue_id &&
-      !isExcluded(req.path)
+      // originalUrl, because inside a router req.path has lost its /api/... part
+      !isExcluded(req.originalUrl)
     ) {
       // Fire-and-forget: don't delay the response
       query('UPDATE venues SET has_unpublished_changes = true WHERE id = $1', [

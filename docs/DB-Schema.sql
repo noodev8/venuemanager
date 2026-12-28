@@ -1345,6 +1345,7 @@ CREATE TABLE public.videos (
     id serial PRIMARY KEY,
     venue_id integer NOT NULL REFERENCES public.venues(id) ON DELETE CASCADE,
     origin character varying(40) NOT NULL,          -- which machine took the request (VIDEO_ORIGIN); its own worker makes it
+    kind character varying(10) DEFAULT 'video' NOT NULL,
     template character varying(40) NOT NULL,
     content jsonb NOT NULL,                         -- checked wording and picture position
     photo_path character varying(255) NOT NULL,     -- relative to VIDEO_ROOT
@@ -1357,6 +1358,7 @@ CREATE TABLE public.videos (
     started_at timestamp with time zone,
     finished_at timestamp with time zone,
     expires_at timestamp with time zone,            -- shown to the venue; nothing deletes it yet
+    CONSTRAINT videos_kind CHECK (kind IN ('video', 'image')),
     CONSTRAINT videos_status CHECK (status IN ('queued', 'rendering', 'ready', 'failed'))
 );
 CREATE INDEX idx_videos_venue ON public.videos USING btree (venue_id, origin, created_at);
@@ -1390,6 +1392,18 @@ CREATE TABLE public.venue_allowances (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 CREATE INDEX idx_venue_allowances ON public.venue_allowances USING btree (venue_id, feature);
+
+-- What venues do in the admin: one row per venue, login, day and action, with a count.
+-- Never what they typed. Rows older than 12 months are deleted by the API (see docs/ACTIVITY.md).
+CREATE TABLE public.activity_log (
+    venue_id integer NOT NULL REFERENCES public.venues(id) ON DELETE CASCADE,
+    user_id integer,                                -- null when there is no login, e.g. a download link
+    day date NOT NULL,                              -- UK date
+    action character varying(80) NOT NULL,          -- e.g. 'menus/update_menu', 'open/videos'
+    count integer DEFAULT 1 NOT NULL,
+    CONSTRAINT activity_log_once UNIQUE NULLS NOT DISTINCT (venue_id, user_id, day, action)
+);
+CREATE INDEX idx_activity_log_day ON public.activity_log USING btree (day);
 
 
 -- Completed on 2026-02-28 19:06:24

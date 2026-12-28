@@ -4,8 +4,8 @@ API Route: get_videos
 =======================================================================
 Method: POST
 Purpose: Everything the Videos page shows: the templates and their form
-         fields, the current photo, how many videos are left this week,
-         and the venue's recent videos. Requires authentication and the
+         fields, the current photo, how many videos and images are left
+         this week, and the venue's recent ones. Requires authentication and the
          videos feature. The venue comes from the login.
 =======================================================================
 Request Payload: none
@@ -26,8 +26,10 @@ Success Response:
   }],
   "photo": { "url": "/api/videos/files/venue-2/photos/...jpg", "width": 2000, "height": 1500 }, // or null
   "allowance": { "limit": 4, "used": 1, "left": 3, "resetsAt": "2027-01-04T00:00:00.000Z" },
+  "imageAllowance": { ... },            // the same, for images
   "videos": [{
     "id": 7, "template": "Contact card",
+    "kind": "video",                    // or "image"
     "status": "ready",                  // "queued", "rendering", "ready" or "failed"
     "createdAt": "...", "expiresAt": "...", // expiresAt only when ready
     "downloadUrl": "/api/videos/files/venue-2/videos/...mp4" // only when ready
@@ -63,11 +65,12 @@ router.post('/get_videos', verifyToken, async (req, res) => {
     if (!access.ok) return res.json({ return_code: access.code, message: access.message });
 
     const { origin } = config.videos;
-    const [photo, allowance, recent] = await Promise.all([
+    const [photo, allowance, imageAllowance, recent] = await Promise.all([
       getPhoto(venueId),
       getAllowance(venueId, 'videos', { origin }),
+      getAllowance(venueId, 'images', { origin }),
       query(
-        `SELECT id, template, status, file_path, created_at, expires_at
+        `SELECT id, kind, template, status, file_path, created_at, expires_at
            FROM videos WHERE venue_id = $1 AND origin = $2
           ORDER BY created_at DESC LIMIT ${RECENT}`,
         [venueId, origin]
@@ -94,8 +97,10 @@ router.post('/get_videos', verifyToken, async (req, res) => {
         height: photo.height
       },
       allowance,
+      imageAllowance,
       videos: recent.rows.map((v) => ({
         id: v.id,
+        kind: v.kind,
         template: allTemplates.find((t) => t.id === v.template)?.name || 'Video',
         status: v.status,
         createdAt: v.created_at,
