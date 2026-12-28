@@ -32,6 +32,8 @@ import { Clapperboard, ImagePlus, Loader2 } from 'lucide-react';
 const PREVIEW_DELAY_MS = 400;
 // How often to look for a finished video while one is being made
 const CHECK_EVERY_MS = 10000;
+// At the bottom, where messages normally go, these would cover the new video's buttons
+const AT_TOP = { position: 'top-center' } as const;
 
 type Draft = Omit<VideoRequest, 'template'>;
 
@@ -144,8 +146,8 @@ function VideosPageContent() {
       if (cancelled || res.return_code !== 'SUCCESS') return;
       applyVideos(res);
       if (!res.videos.some(isInProgress)) {
-        if (res.videos[0]?.status === 'ready') toast.success('Your video is ready');
-        else toast.error("Sorry, your video didn't work. Please try again.");
+        if (res.videos[0]?.status === 'ready') toast.success('Your video is ready', AT_TOP);
+        else toast.error("Sorry, your video didn't work. Please try again.", AT_TOP);
       }
     }, CHECK_EVERY_MS);
     return () => {
@@ -211,7 +213,7 @@ function VideosPageContent() {
     setIsCreating(true);
     const res = await createVideo(request);
     if (res.return_code === 'SUCCESS') {
-      toast.success("Thank you. We're making your video now.");
+      toast.success("Thank you. We're making your video now.", AT_TOP);
     } else {
       toast.error(res.message || 'Failed to start your video');
     }

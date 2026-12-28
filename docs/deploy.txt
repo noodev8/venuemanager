@@ -4,3 +4,4 @@ rsync -av --delete --exclude='.env' --exclude='node_modules' --exclude='.git' --
 cd /apps/production/venuemanager-server
 npm install
 pm2 restart venuemanager-prod
+systemctl restart venuemanager-video
