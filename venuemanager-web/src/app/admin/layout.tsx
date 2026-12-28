@@ -7,6 +7,7 @@ import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/admin/app-sidebar';
 import { TopBar } from '@/components/admin/top-bar';
 import { SaveNotice } from '@/components/admin/save-notice';
+import { PageCounter } from '@/components/admin/page-counter';
 import { FeaturesProvider } from '@/lib/features';
 
 export default function AdminLayout({
@@ -42,6 +43,7 @@ export default function AdminLayout({
         <SidebarInset>
           <TopBar />
           <SaveNotice />
+          <PageCounter />
           <main className="flex-1 p-4 md:p-6">{children}</main>
         </SidebarInset>
       </SidebarProvider>

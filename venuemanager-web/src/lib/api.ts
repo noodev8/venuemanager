@@ -12,7 +12,7 @@ interface ApiResponse<T = unknown> {
 }
 
 // Endpoints that don't represent content mutations
-const READ_ONLY_PATTERNS = ['/get_', '/login', '/sign_upload', '/api/videos/'];
+const READ_ONLY_PATTERNS = ['/get_', '/login', '/sign_upload', '/api/videos/', '/api/activity/'];
 
 async function apiCall<T>(endpoint: string, data?: object): Promise<ApiResponse<T>> {
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
@@ -210,6 +210,12 @@ export async function uploadMediaImage(
   }
 }
 
+// Activity
+/** Count a page of the admin being opened. Nothing depends on the answer. */
+export async function recordPageOpened(page: string) {
+  return apiCall('/api/activity/open_page', { page });
+}
+
 // Videos
 export async function getVideos() {
   return apiCall('/api/videos/get_videos') as Promise<unknown> as Promise<VideosResult>;
@@ -223,8 +229,8 @@ export async function previewVideo(
   return { ...res, html: res.html?.replaceAll('{{API}}', API_URL) };
 }
 
-export async function createVideo(request: VideoRequest) {
-  return apiCall<number>('/api/videos/create_video', request);
+export async function createVideo(request: VideoRequest, kind: VideoKind) {
+  return apiCall<number>('/api/videos/create_video', { ...request, kind });
 }
 
 /** Set the venue's one video photo, replacing the last. */
@@ -586,8 +592,12 @@ export interface VideoRequest {
   zoom: number;
 }
 
+// An image is a still of the finished design
+export type VideoKind = 'video' | 'image';
+
 export interface Video {
   id: number;
+  kind: VideoKind;
   template: string;
   status: 'queued' | 'rendering' | 'ready' | 'failed';
   createdAt: string;
@@ -595,11 +605,19 @@ export interface Video {
   downloadUrl: string | null;
 }
 
+export interface VideoAllowance {
+  limit: number;
+  used: number;
+  left: number;
+  resetsAt: string;
+}
+
 export interface VideosResult {
   return_code: string;
   message?: string;
   templates: VideoTemplate[];
   photo: VideoPhoto | null;
-  allowance: { limit: number; used: number; left: number; resetsAt: string };
+  allowance: VideoAllowance;
+  imageAllowance: VideoAllowance;
   videos: Video[];
 }

@@ -10,6 +10,8 @@ import {
   videoFileUrl,
   MAX_IMAGE_UPLOAD_BYTES,
   Video,
+  VideoAllowance,
+  VideoKind,
   VideoRequest,
   VideoSpot,
   VideosResult,
@@ -26,13 +28,13 @@ import { VideoPreview } from '@/components/admin/video-preview';
 import { VideoThumb } from '@/components/admin/video-thumb';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { Clapperboard, ImagePlus, Loader2 } from 'lucide-react';
+import { Clapperboard, ImageIcon, ImagePlus, Loader2 } from 'lucide-react';
 
 // Wait for a pause in typing before updating the preview
 const PREVIEW_DELAY_MS = 400;
-// How often to look for a finished video while one is being made
-const CHECK_EVERY_MS = 10000;
-// At the bottom, where messages normally go, these would cover the new video's buttons
+// How often to look for a finished one while it is being made. An image takes seconds.
+const CHECK_EVERY_MS = { video: 10000, image: 3000 };
+// At the bottom, where messages normally go, these would cover the new one's buttons
 const AT_TOP = { position: 'top-center' } as const;
 
 type Draft = Omit<VideoRequest, 'template'>;
@@ -57,6 +59,25 @@ const formatDay = (date: string) =>
 
 const isInProgress = (video: Video) => video.status === 'queued' || video.status === 'rendering';
 
+/** How many videos or images are left this week, in words and as a row of dashes. */
+function AllowanceBar({ name, allowance }: { name: string; allowance: VideoAllowance }) {
+  return (
+    <div className="space-y-1.5">
+      <p className="font-medium">
+        {allowance.left} of {allowance.limit} {name} left this week
+      </p>
+      <div className="flex gap-1" aria-hidden="true">
+        {Array.from({ length: Math.min(allowance.limit, 20) }, (_, i) => (
+          <span
+            key={i}
+            className={cn('h-1.5 flex-1 rounded-full', i < allowance.left ? 'bg-primary' : 'bg-muted-foreground/25')}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function VideosPage() {
   return (
     <FeatureGate feature="videos">
@@ -76,7 +97,7 @@ function VideosPageContent() {
   // The request the preview or problem on screen belongs to
   const [previewedKey, setPreviewedKey] = useState('');
   const [isUploading, setIsUploading] = useState(false);
-  const [isCreating, setIsCreating] = useState(false);
+  const [creating, setCreating] = useState<VideoKind | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const uploadInputRef = useRef<HTMLInputElement>(null);
@@ -135,8 +156,8 @@ function VideosPageContent() {
     };
   }, [requestKey]);
 
-  // While a video is being made, look for it now and then, so it appears by itself
-  const inProgress = data?.videos.some(isInProgress) ?? false;
+  // While one is being made, look for it now and then, so it appears by itself
+  const inProgress = data?.videos.find(isInProgress)?.kind;
   useEffect(() => {
     if (!inProgress) return;
     let cancelled = false;
@@ -146,10 +167,10 @@ function VideosPageContent() {
       if (cancelled || res.return_code !== 'SUCCESS') return;
       applyVideos(res);
       if (!res.videos.some(isInProgress)) {
-        if (res.videos[0]?.status === 'ready') toast.success('Your video is ready', AT_TOP);
-        else toast.error("Sorry, your video didn't work. Please try again.", AT_TOP);
+        if (res.videos[0]?.status === 'ready') toast.success(`Your ${inProgress} is ready`, AT_TOP);
+        else toast.error(`Sorry, your ${inProgress} didn't work. Please try again.`, AT_TOP);
       }
-    }, CHECK_EVERY_MS);
+    }, CHECK_EVERY_MS[inProgress]);
     return () => {
       cancelled = true;
       clearInterval(timer);
@@ -209,20 +230,21 @@ function VideosPageContent() {
     setIsUploading(false);
   };
 
-  const handleCreate = async () => {
-    setIsCreating(true);
-    const res = await createVideo(request);
+  const handleCreate = async (kind: VideoKind) => {
+    setCreating(kind);
+    const res = await createVideo(request, kind);
     if (res.return_code === 'SUCCESS') {
-      toast.success("Thank you. We're making your video now.", AT_TOP);
+      toast.success(`Thank you. We're making your ${kind} now.`, AT_TOP);
     } else {
-      toast.error(res.message || 'Failed to start your video');
+      toast.error(res.message || `Failed to start your ${kind}`);
     }
     applyVideos(await getVideos());
     if (res.return_code === 'SUCCESS') listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setIsCreating(false);
+    setCreating(null);
   };
 
-  const { allowance } = data;
+  const allowances = { video: data.allowance, image: data.imageAllowance };
+  const resetDay = formatDay(data.allowance.resetsAt);
   const isPhotoTooSmall = photo !== null && Math.min(photo.width, photo.height) < template.minPhoto;
   const isUpdating = previewedKey !== requestKey;
   // The preview on screen can briefly belong to the template chosen before
@@ -231,18 +253,18 @@ function VideosPageContent() {
     .flatMap((o) => o.choices.filter((c) => c.id === draft.options[o.key]))
     .find((c) => c.audio)?.audio;
 
-  // Why Create can't be pressed yet, in the order the venue would sort them out
+  // Why nothing can be created yet, in the order the venue would sort them out
   const waitingFor = inProgress
-    ? "We're making your last video. You can start another when it's ready."
-    : allowance.left === 0
-      ? `You've made all ${allowance.limit} videos for this week. You can make more from ${formatDay(allowance.resetsAt)}.`
-      : !photo
-        ? 'Add a picture to make your video.'
-        : isPhotoTooSmall
-          ? `${template.name} needs a larger picture, at least ${template.minPhoto} x ${template.minPhoto}. Yours is ${photo.width} x ${photo.height}.`
-          : !isUpdating && problem
-            ? problem.message
-            : '';
+    ? `We're making your ${inProgress}. You can start another when it's ready.`
+    : !photo
+      ? 'Add a picture to make your video or image.'
+      : isPhotoTooSmall
+        ? `${template.name} needs a larger picture, at least ${template.minPhoto} x ${template.minPhoto}. Yours is ${photo.width} x ${photo.height}.`
+        : !isUpdating && problem
+          ? problem.message
+          : '';
+  const usedUp = (['video', 'image'] as const).filter((kind) => allowances[kind].left === 0);
+  const canCreate = !creating && !isUploading && !isUpdating && !waitingFor;
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -250,22 +272,13 @@ function VideosPageContent() {
         <div>
           <h1 className="text-2xl md:text-3xl font-bold">Videos</h1>
           <p className="text-sm md:text-base text-muted-foreground">
-            Make a short video to share on Facebook or Instagram
+            Make a short video or image to share on Facebook or Instagram
           </p>
         </div>
-        <div className="rounded-lg border px-4 py-3 text-sm">
-          <p className="font-medium">
-            {allowance.left} of {allowance.limit} videos left this week
-          </p>
-          <div className="my-2 flex gap-1" aria-hidden="true">
-            {Array.from({ length: Math.min(allowance.limit, 20) }, (_, i) => (
-              <span
-                key={i}
-                className={cn('h-1.5 flex-1 rounded-full', i < allowance.left ? 'bg-primary' : 'bg-muted-foreground/25')}
-              />
-            ))}
-          </div>
-          <p className="text-muted-foreground">Resets {formatDay(allowance.resetsAt)}</p>
+        <div className="space-y-2 rounded-lg border px-4 py-3 text-sm">
+          <AllowanceBar name="videos" allowance={allowances.video} />
+          <AllowanceBar name="images" allowance={allowances.image} />
+          <p className="text-muted-foreground">Resets {resetDay}</p>
         </div>
       </div>
 
@@ -442,16 +455,39 @@ function VideosPageContent() {
                 isUpdating={isUpdating}
                 musicUrl={track && videoFileUrl(track)}
               />
-              <Button
-                type="button"
-                className="h-11 w-full"
-                onClick={handleCreate}
-                disabled={isCreating || isUploading || isUpdating || waitingFor !== ''}
-              >
-                {isCreating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Clapperboard className="h-4 w-4 mr-2" />}
-                Create video
-              </Button>
-              {waitingFor && <p className="text-sm text-muted-foreground">{waitingFor}</p>}
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  className="h-11"
+                  onClick={() => handleCreate('video')}
+                  disabled={!canCreate || allowances.video.left === 0}
+                >
+                  {creating === 'video' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Clapperboard className="h-4 w-4" />}
+                  Create video
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11"
+                  onClick={() => handleCreate('image')}
+                  disabled={!canCreate || allowances.image.left === 0}
+                >
+                  {creating === 'image' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
+                  Create image
+                </Button>
+              </div>
+              {waitingFor ? (
+                <p className="text-sm text-muted-foreground">{waitingFor}</p>
+              ) : (
+                usedUp.map((kind) => (
+                  <p key={kind} className="text-sm text-muted-foreground">
+                    You&apos;ve made all {allowances[kind].limit} {kind}s for this week. You can make more from {resetDay}.
+                  </p>
+                ))
+              )}
+              <p className="text-sm text-muted-foreground">
+                The image is the picture shown above, without the movement or music.
+              </p>
             </CardContent>
           </Card>
         </div>

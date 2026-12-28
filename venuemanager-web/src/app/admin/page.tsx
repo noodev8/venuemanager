@@ -91,7 +91,7 @@ export default function DashboardPage() {
     },
     {
       title: 'Videos',
-      description: 'Make a short video to share',
+      description: 'Make a short video or image to share',
       icon: Clapperboard,
       href: '/admin/videos',
       color: 'bg-red-500',
