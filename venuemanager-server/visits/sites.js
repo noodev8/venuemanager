@@ -25,11 +25,11 @@ const SITES = {
     pages: ['home', 'menus', 'restaurant', 'accommodation', 'events', 'gallery', 'explore', 'contact'],
     taps: ['book', 'call', 'email', 'facebook', 'instagram'],
   },
-  // The Inglenook. No online booking, and no email address on the site (add 'email' if it gets one).
+  // The Inglenook. No online booking.
   2: {
     address: 'https://www.inglenookcafe.co.uk',
     pages: ['home', 'menus', 'specials', 'buffets', 'community', 'gallery', 'visit', 'credits'],
-    taps: ['call', 'directions', 'facebook'],
+    taps: ['call', 'directions', 'email', 'facebook'],
   },
 };
 
