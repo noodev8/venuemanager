@@ -8,7 +8,7 @@ the only place that links a venue id to its site. Add a row when a new site is s
 | Venue id | Venue | Folder | Repo | Live at | Admin features on | Status |
 |---|---|---|---|---|---|---|
 | 1 | The Nags Head Inn | `D:\projects\websites\nagsheadgarthmyl\nagsheadgarthmyl-web` | `noodev8/nagsheadgarthmyl` | nagsheadgarthmyl.co.uk | menus, gallery, booking_email, facebook, instagram, hours_notice | Paying, live |
-| 2 | The Inglenook | `D:\projects\websites\inglenook\inglenook-web` | `noodev8/inglenook` | inglenook-eta.vercel.app (preview) | menus, gallery, specials, hours_notice, facebook, videos | Preview |
+| 2 | The Inglenook | `D:\projects\websites\inglenook\inglenook-web` | `noodev8/inglenook` | inglenookcafe.co.uk | menus, gallery, specials, hours_notice, facebook, videos | Live |
 
 Always on for every venue: weekly opening hours, and venue name, address, phone and email.
 

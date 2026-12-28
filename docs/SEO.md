@@ -21,7 +21,7 @@ wrong or missing main addresses, missing structured data, and opening hours that
 | Add a page | Add it to the sitemap, and give it its own title and description |
 | Remove or rename a page | Take the old address out of the sitemap |
 | A fact changes (rooms, awards, what they serve) | Look for it in the titles and descriptions too |
-| New domain | Change the site's main address (`src/lib/site.ts` or `SITE_URL` in Vercel), update `docs/SITES.md`, add the new address in Search Console |
+| New domain | Change the site's main address (`src/lib/site.ts`), update `docs/SITES.md`, add the new address in Search Console |
 
 Opening hours, address, phone and social links come from Venue Manager, so they need nothing.
 Only state facts that are on the website itself, and never promise a position on Google.
