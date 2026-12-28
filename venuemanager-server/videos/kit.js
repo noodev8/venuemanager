@@ -110,7 +110,7 @@ const OPTIONS = {
   colours: (brand) => ({
     key: 'colours',
     label: 'Colours',
-    choices: brand.colours.map(({ id, label }) => ({ id, label })),
+    choices: brand.colours.map(({ id, label, background, ink }) => ({ id, label, swatch: [background, ink] })),
     value: brand.colours[0].id,
   }),
   motion: () => ({

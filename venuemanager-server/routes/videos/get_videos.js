@@ -22,6 +22,7 @@ Success Response:
     "spots": ["The part to keep in view"], // one label per point to mark on the photo
     "fields": [{ "key": "phone", "label": "Phone", "max": 20, "kind": "phone", "value": "01938 ..." }],
     "options": [{ "key": "colours", "label": "Colours", "choices": [{ "id": "cream", "label": "Cream" }], "value": "cream" }]
+                                        // a colour choice also has "swatch": [background, text]; a music choice has "audio": path
   }],
   "photo": { "url": "/api/videos/files/venue-2/photos/...jpg", "width": 2000, "height": 1500 }, // or null
   "allowance": { "limit": 4, "used": 1, "left": 3, "resetsAt": "2027-01-04T00:00:00.000Z" },

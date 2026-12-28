@@ -21,6 +21,7 @@ download the MP4 when it's ready. Switched on per venue with `videos` in `venues
   normal limit for one venue, so a payment system only has to add a row:
   `INSERT INTO venue_allowances (venue_id, feature, amount, ends_at) VALUES (2, 'videos', 10, '2027-02-01');`
 - Photos: JPG, PNG or WebP, up to 10 MB, at least 1080 x 1080, 20 changes a day.
+- Downloads and plays: 200 requests per venue per hour (browsers use several to play a video once).
 - Text: English letters, numbers and simple punctuation, with a length limit per box.
 - Finished videos show a date 7 days ahead. Nothing deletes them yet.
 

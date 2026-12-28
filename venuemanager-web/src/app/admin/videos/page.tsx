@@ -15,19 +15,23 @@ import {
   VideosResult,
   VideoTemplate,
 } from '@/lib/api';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PhotoSpots } from '@/components/admin/photo-spots';
+import { VideoList } from '@/components/admin/video-list';
+import { VideoOptions } from '@/components/admin/video-options';
 import { VideoPreview } from '@/components/admin/video-preview';
+import { VideoThumb } from '@/components/admin/video-thumb';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { Clapperboard, Download, ImagePlus, Loader2, RefreshCw } from 'lucide-react';
+import { Clapperboard, ImagePlus, Loader2 } from 'lucide-react';
 
 // Wait for a pause in typing before updating the preview
-const PREVIEW_DELAY_MS = 500;
+const PREVIEW_DELAY_MS = 400;
+// How often to look for a finished video while one is being made
+const CHECK_EVERY_MS = 10000;
 
 type Draft = Omit<VideoRequest, 'template'>;
 
@@ -49,15 +53,6 @@ const formatDay = (date: string) =>
     timeZone: 'Europe/London',
   });
 
-const formatTime = (date: string) =>
-  new Date(date).toLocaleString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'Europe/London',
-  });
-
 const isInProgress = (video: Video) => video.status === 'queued' || video.status === 'rendering';
 
 export default function VideosPage() {
@@ -74,14 +69,16 @@ function VideosPageContent() {
   const [templateId, setTemplateId] = useState('');
   // What has been typed for each template, so switching between them loses nothing
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
-  const [preview, setPreview] = useState({ html: '', duration: 0, restAt: 0 });
+  const [preview, setPreview] = useState({ html: '', templateId: '' });
   const [problem, setProblem] = useState<{ message: string; field?: string } | null>(null);
   // The request the preview or problem on screen belongs to
   const [previewedKey, setPreviewedKey] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const uploadInputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const applyVideos = useCallback((res: VideosResult) => {
     if (res.return_code === 'SUCCESS') {
@@ -116,13 +113,14 @@ function VideosPageContent() {
   const requestKey = request ? JSON.stringify([request, photo?.url]) : '';
 
   useEffect(() => {
-    if (!requestKey || !template) return;
+    if (!requestKey) return;
+    const [sent]: [VideoRequest] = JSON.parse(requestKey);
     let cancelled = false;
     const timer = setTimeout(async () => {
-      const res = await previewVideo(JSON.parse(requestKey)[0]);
+      const res = await previewVideo(sent);
       if (cancelled) return;
       if (res.return_code === 'SUCCESS' && res.html) {
-        setPreview({ html: res.html, duration: template.duration, restAt: template.restAt });
+        setPreview({ html: res.html, templateId: sent.template });
         setProblem(null);
       } else {
         setProblem({ message: res.message || 'The preview could not be made', field: res.field });
@@ -133,9 +131,28 @@ function VideosPageContent() {
       cancelled = true;
       clearTimeout(timer);
     };
-    // template only changes with requestKey, apart from refreshes that return the same one
-    // and would otherwise make the preview start again
-  }, [requestKey, template]);
+  }, [requestKey]);
+
+  // While a video is being made, look for it now and then, so it appears by itself
+  const inProgress = data?.videos.some(isInProgress) ?? false;
+  useEffect(() => {
+    if (!inProgress) return;
+    let cancelled = false;
+    const timer = setInterval(async () => {
+      if (document.hidden) return;
+      const res = await getVideos();
+      if (cancelled || res.return_code !== 'SUCCESS') return;
+      applyVideos(res);
+      if (!res.videos.some(isInProgress)) {
+        if (res.videos[0]?.status === 'ready') toast.success('Your video is ready');
+        else toast.error("Sorry, your video didn't work. Please try again.");
+      }
+    }, CHECK_EVERY_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [inProgress, applyVideos]);
 
   if (loadError && !data) {
     return (
@@ -160,11 +177,8 @@ function VideosPageContent() {
     setIsRefreshing(false);
   };
 
-  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    // Let the same file be picked again
-    e.target.value = '';
-    if (!file) return;
+  const handleFile = async (file: File | undefined) => {
+    if (!file || isUploading) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       toast.error('The picture must be JPG, PNG or WebP');
       return;
@@ -202,13 +216,15 @@ function VideosPageContent() {
       toast.error(res.message || 'Failed to start your video');
     }
     applyVideos(await getVideos());
+    if (res.return_code === 'SUCCESS') listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setIsCreating(false);
   };
 
   const { allowance } = data;
-  const inProgress = data.videos.some(isInProgress);
   const isPhotoTooSmall = photo !== null && Math.min(photo.width, photo.height) < template.minPhoto;
   const isUpdating = previewedKey !== requestKey;
+  // The preview on screen can briefly belong to the template chosen before
+  const shown = data.templates.find((t) => t.id === preview.templateId) ?? template;
   const track = template.options
     .flatMap((o) => o.choices.filter((c) => c.id === draft.options[o.key]))
     .find((c) => c.audio)?.audio;
@@ -235,10 +251,18 @@ function VideosPageContent() {
             Make a short video to share on Facebook or Instagram
           </p>
         </div>
-        <div className="rounded-lg border px-4 py-2 text-sm">
+        <div className="rounded-lg border px-4 py-3 text-sm">
           <p className="font-medium">
             {allowance.left} of {allowance.limit} videos left this week
           </p>
+          <div className="my-2 flex gap-1" aria-hidden="true">
+            {Array.from({ length: Math.min(allowance.limit, 20) }, (_, i) => (
+              <span
+                key={i}
+                className={cn('h-1.5 flex-1 rounded-full', i < allowance.left ? 'bg-primary' : 'bg-muted-foreground/25')}
+              />
+            ))}
+          </div>
           <p className="text-muted-foreground">Resets {formatDay(allowance.resetsAt)}</p>
         </div>
       </div>
@@ -250,7 +274,7 @@ function VideosPageContent() {
               <CardTitle>1. Choose a style</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="radiogroup" aria-label="Video style">
+              <div className="grid grid-cols-3 gap-2 sm:gap-4" role="radiogroup" aria-label="Video style">
                 {data.templates.map((t) => (
                   <button
                     key={t.id}
@@ -259,13 +283,16 @@ function VideosPageContent() {
                     aria-checked={t.id === template.id}
                     onClick={() => setTemplateId(t.id)}
                     className={cn(
-                      'rounded-lg border p-3 text-left transition-colors hover:bg-muted/50',
-                      t.id === template.id && 'border-primary ring-1 ring-primary'
+                      'flex flex-col gap-2 rounded-lg border p-1.5 text-left transition-colors hover:bg-muted/50 sm:p-2',
+                      t.id === template.id && 'border-primary ring-2 ring-primary'
                     )}
                   >
-                    <span className="block font-medium">{t.name}</span>
-                    <span className="block text-sm text-muted-foreground">
-                      {t.description}, {Math.round(t.duration)} seconds
+                    <VideoThumb template={t} request={{ template: t.id, ...newDraft(t) }} photoUrl={photo?.url} />
+                    <span className="block px-1 pb-1">
+                      <span className="block text-sm font-medium leading-tight sm:text-base">{t.name}</span>
+                      <span className="mt-1 hidden text-sm text-muted-foreground sm:block">
+                        {t.description}. {Math.round(t.duration)} seconds
+                      </span>
                     </span>
                   </button>
                 ))}
@@ -286,7 +313,11 @@ function VideosPageContent() {
                 ref={uploadInputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={handleFileSelect}
+                onChange={(e) => {
+                  handleFile(e.target.files?.[0]);
+                  // Let the same file be picked again
+                  e.target.value = '';
+                }}
                 className="hidden"
                 aria-label="Add a picture"
                 disabled={isUploading}
@@ -314,16 +345,34 @@ function VideosPageContent() {
                   />
                 </div>
               )}
-              <Button
+              {/* A large target when empty, a slim one once there is a picture. Files can be dropped on either */}
+              <button
                 type="button"
-                variant="outline"
-                className="h-10 w-full sm:w-auto"
                 onClick={() => uploadInputRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  handleFile(e.dataTransfer.files[0]);
+                }}
                 disabled={isUploading}
+                className={cn(
+                  'flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/50',
+                  photo ? 'h-12' : 'h-40 flex-col',
+                  isDragging && 'border-primary bg-muted/50'
+                )}
               >
-                {isUploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ImagePlus className="h-4 w-4 mr-2" />}
-                {isUploading ? 'Uploading...' : photo ? 'Replace picture' : 'Add picture'}
-              </Button>
+                {isUploading ? (
+                  <Loader2 className={cn('animate-spin', photo ? 'h-4 w-4' : 'h-8 w-8')} />
+                ) : (
+                  <ImagePlus className={photo ? 'h-4 w-4' : 'h-8 w-8'} />
+                )}
+                {isUploading ? 'Uploading...' : photo ? 'Replace picture' : 'Choose a picture, or drop one here'}
+              </button>
             </CardContent>
           </Card>
 
@@ -367,30 +416,12 @@ function VideosPageContent() {
             <CardHeader>
               <CardTitle>4. Make it yours</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {template.options.map((option) => (
-                <div key={option.key} className="space-y-2" role="radiogroup" aria-label={option.label}>
-                  <p className="text-sm font-medium">{option.label}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {option.choices.map((choice) => {
-                      const isChosen = draft.options[option.key] === choice.id;
-                      return (
-                        <Button
-                          key={choice.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isChosen}
-                          variant={isChosen ? 'default' : 'outline'}
-                          className="h-10"
-                          onClick={() => changeDraft({ options: { ...draft.options, [option.key]: choice.id } })}
-                        >
-                          {choice.label}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+            <CardContent>
+              <VideoOptions
+                options={template.options}
+                chosen={draft.options}
+                onChange={(key, choice) => changeDraft({ options: { ...draft.options, [key]: choice } })}
+              />
             </CardContent>
           </Card>
         </div>
@@ -404,8 +435,8 @@ function VideosPageContent() {
             <CardContent className="space-y-4">
               <VideoPreview
                 html={preview.html}
-                duration={preview.duration}
-                restAt={preview.restAt}
+                duration={shown.duration}
+                restAt={shown.restAt}
                 isUpdating={isUpdating}
                 musicUrl={track && videoFileUrl(track)}
               />
@@ -424,55 +455,9 @@ function VideosPageContent() {
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between gap-4">
-            <CardTitle>Your videos</CardTitle>
-            <Button type="button" variant="outline" className="h-10" onClick={refresh} disabled={isRefreshing}>
-              <RefreshCw className={cn('h-4 w-4 mr-2', isRefreshing && 'animate-spin')} />
-              Refresh
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {inProgress && (
-            <p className="rounded-lg bg-muted p-4 text-sm">
-              Thank you. We&apos;re making your video, which usually takes a few minutes. You can leave this
-              page: please come back shortly and press Refresh to see if it&apos;s ready.
-            </p>
-          )}
-          {data.videos.length === 0 ? (
-            <p className="text-muted-foreground">Your finished videos will appear here.</p>
-          ) : (
-            <ul className="divide-y">
-              {data.videos.map((video) => (
-                <li key={video.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="font-medium">{video.template}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {formatTime(video.createdAt)}
-                      {video.expiresAt && `, available until ${formatDay(video.expiresAt)}`}
-                      {video.status === 'failed' && ". Sorry, this one didn't work. It hasn't used up one of your videos, so please try again."}
-                    </p>
-                  </div>
-                  {video.downloadUrl ? (
-                    <Button className="h-10" asChild>
-                      <a href={videoFileUrl(video.downloadUrl)}>
-                        <Download className="h-4 w-4 mr-2" />
-                        Download
-                      </a>
-                    </Button>
-                  ) : (
-                    <Badge variant={video.status === 'failed' ? 'destructive' : 'secondary'}>
-                      {{ queued: 'Waiting', rendering: 'Making', failed: 'Failed', ready: 'Ready' }[video.status]}
-                    </Badge>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+      <div ref={listRef} className="scroll-mt-4">
+        <VideoList videos={data.videos} isRefreshing={isRefreshing} onRefresh={refresh} />
+      </div>
     </div>
   );
 }

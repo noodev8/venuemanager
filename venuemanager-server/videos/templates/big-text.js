@@ -22,7 +22,7 @@ module.exports = {
   description: 'A bold headline for an offer, event or notice',
   duration: DURATION,
   restAt: DURATION - 0.05,
-  isDraft: true,
+  isDraft: false,
   spots: ['The part to keep in view'],
   hasZoom: true,
   minPhoto: 1080,

@@ -6,14 +6,17 @@ Method: GET
 Purpose: Sends a venue's video photo or finished video, and the fonts
          and music the preview uses. Links work without a login, because browsers can't
          send one with a download; the long random file names can't be
-         guessed. Videos download under a readable name instead of opening.
+         guessed. Videos download under a readable name, or play in the
+         page with ?view=1. Each venue's videos can be fetched only so many
+         times an hour, in case a link is shared widely.
 =======================================================================
 GET /api/videos/files/venue-2/photos/<24 hex>.jpg
-GET /api/videos/files/venue-2/videos/<24 hex>.mp4
+GET /api/videos/files/venue-2/videos/<24 hex>.mp4[?view=1]
 GET /api/videos/fonts/<name>.woff2
 GET /api/videos/music/<track id>.mp3
 
-These answer with the file, or HTTP 404: they are links, not API calls.
+These answer with the file, or HTTP 404 (429 over the limit): they are links,
+not API calls.
 =======================================================================
 */
 
@@ -24,6 +27,10 @@ const { query } = require('../../database');
 const { isConfigured, fullPath } = require('../../utils/videos');
 const { getBrand } = require('../../videos');
 const { trackFile } = require('../../videos/music');
+const { rateLimit } = require('../../utils/rateLimit');
+
+// Requests per venue per hour. Watching a video once can take several, as browsers fetch it in pieces.
+const allowVideo = rateLimit(200, 60 * 60 * 1000);
 
 const notFound = (res) => {
   if (!res.headersSent) res.status(404).type('text').send('This file is no longer available');
@@ -51,6 +58,12 @@ router.get('/files/:venue/:kind/:name', async (req, res) => {
     );
     const video = result.rows[0];
     if (!video) return notFound(res);
+    if (!allowVideo(video.venue_id)) {
+      return res.status(429).type('text').send('This video has been downloaded a lot. Please try again in an hour');
+    }
+    if (req.query.view) {
+      return res.sendFile(file, { maxAge: '1h' }, (error) => error && notFound(res));
+    }
     const name = `${getBrand(video.venue_id)?.slug || 'video'}-${video.template}-${video.day}.mp4`;
     return res.download(file, name, { maxAge: 0 }, (error) => error && notFound(res));
   } catch (error) {

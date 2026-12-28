@@ -50,6 +50,7 @@ Use descriptive, machine-readable return codes:
 - `NOT_FOUND` - Resource not found (e.g., `USER_NOT_FOUND`, `EVENT_NOT_FOUND`)
 - `UNAUTHORIZED` - Authentication required or failed
 - `FORBIDDEN` - User doesn't have permission
+- `TOO_MANY_REQUESTS` - Asked too often; try again shortly
 - `SERVER_ERROR` - Unexpected server error
 
 ### API Logging

@@ -34,6 +34,7 @@ Return Codes:
 "TEXT_TOO_LONG"
 "INVALID_OPTION"
 "INVALID_POSITION"
+"TOO_MANY_REQUESTS"
 "UNAUTHORIZED"
 "FEATURE_NOT_ENABLED"
 "VIDEOS_NOT_CONFIGURED"
@@ -47,12 +48,20 @@ const { verifyToken } = require('../../middleware/auth');
 const { logApiCall } = require('../../utils/apiLogger');
 const { getVideoVenue, getPhoto } = require('../../utils/videos');
 const { findTemplate, checkContent, build } = require('../../videos');
+const { rateLimit } = require('../../utils/rateLimit');
+
+// Far more than typing needs
+const allowPreview = rateLimit(120, 60 * 1000);
 
 router.post('/preview_video', verifyToken, async (req, res) => {
   logApiCall('preview_video');
   try {
     const access = await getVideoVenue(req.user.venue_id);
     if (!access.ok) return res.json({ return_code: access.code, message: access.message });
+
+    if (!allowPreview(req.user.venue_id)) {
+      return res.json({ return_code: 'TOO_MANY_REQUESTS', message: 'Please wait a minute, then carry on' });
+    }
 
     const template = findTemplate(req.body.template);
     if (!template) return res.json({ return_code: 'TEMPLATE_NOT_FOUND', message: 'Template not found' });

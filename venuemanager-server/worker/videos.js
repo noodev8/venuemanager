@@ -62,7 +62,7 @@ function render(dir, output) {
 
     const child = spawn(
       process.execPath,
-      [engine, 'render', dir, '--output', output, '--workers', '1', '--no-best-effort', '--quiet'],
+      [engine, 'render', dir, '--output', output, '--workers', '1', '--max-bitrate', '6M', '--no-best-effort', '--quiet'],
       { cwd: dir, env, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }
     );
     rendering = child;

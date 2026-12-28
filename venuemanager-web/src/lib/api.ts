@@ -564,6 +564,7 @@ export interface VideoChoice {
   id: string;
   label: string;
   audio?: string; // address of a music track
+  swatch?: [string, string]; // background and text colour
 }
 
 export interface VideoPhoto {

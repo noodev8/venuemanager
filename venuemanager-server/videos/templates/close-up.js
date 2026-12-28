@@ -23,7 +23,7 @@ module.exports = {
   description: 'Two close-ups, then the whole dish',
   duration: DURATION,
   restAt: CLOSE - 0.05, // before the ending covers the wording
-  isDraft: true,
+  isDraft: false,
   spots: ['First close-up', 'Second close-up'],
   hasZoom: false,
   minPhoto: 1400,

@@ -72,7 +72,12 @@ export function PhotoSpots({
             aria-pressed={i === active}
             className={cn(
               'absolute flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-sm font-semibold text-white shadow-md',
-              i === active ? 'bg-primary ring-2 ring-primary' : 'bg-black/60'
+              // See-through when there is only one, so it doesn't hide what it marks
+              spots.length === 1
+                ? 'bg-black/10 ring-2 ring-black/60'
+                : i === active
+                  ? 'bg-primary ring-2 ring-primary'
+                  : 'bg-black/60'
             )}
             style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }}
           >

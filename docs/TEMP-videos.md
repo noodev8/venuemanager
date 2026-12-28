@@ -13,7 +13,7 @@ Temporary working document: tick things off as we go, delete it when the feature
 - **Contact card:** strapline, phone, address. Already works in HyperFrames for both venues.
 - **Big text:** a headline and a smaller line over the photo, for offers and notices. New design.
 - **Close-up reveal:** two close-ups, then the whole dish with its name. Rebuilt without the 3D effect; the client marks the two close-ups on the photo.
-- Music is optional, two tracks for now. Logo, colours, fonts and timing are set by us for each venue.
+- Music is optional, five tracks. Logo, colours, fonts and timing are set by us for each venue.
 
 ## Keeping the text safe
 - English letters, numbers, spaces and `. , ' " & ! ? £ % : / - ( )` only. No emoji, line breaks or web code.
@@ -48,10 +48,12 @@ Temporary working document: tick things off as we go, delete it when the feature
 - [x] Worker making real videos on the PC
 - [x] Admin page, desktop and phone
 - [x] Contact card tested end to end on the PC
-- [x] Big text (built and tested; hidden until Andreas has seen it)
+- [x] Big text (built and tested)
 - [x] Close-up reveal (the same)
 - [x] Extra choices: colours, picture movement, how the picture arrives, music
+- [x] Page polish: style thumbnails, listen to music, watch videos, drag and drop, updates by itself
+- [x] Limits on downloads and previews, and a cap on video file size
 - [ ] Server speed test
-- [ ] Deployed, Inglenook switched on (contact card only)
+- [ ] Deployed, Inglenook switched on (all three styles)
 - [ ] Music files copied to the server (not in this repo, see docs/VIDEOS.md)
 - [ ] Test entries removed, this file deleted

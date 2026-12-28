@@ -23,8 +23,11 @@ const config = require('../config/config');
 const NO_MUSIC = 'none';
 
 const TRACKS = [
-  { id: 'track-1', label: 'Track 1' },
-  { id: 'track-2', label: 'Track 2' },
+  { id: 'summer-trip', label: 'Summer trip' },
+  { id: 'heart-full', label: 'Heart full of emotion' },
+  { id: 'greece', label: 'Greece' },
+  { id: 'berry-deep', label: 'Berry deep' },
+  { id: 'visit', label: 'Visit' },
 ];
 
 /** Path of a track's file, or null if we don't have it. */
