@@ -10,7 +10,7 @@ Purpose: Sets the one photo a venue uses for its videos, replacing the
 =======================================================================
 Request Payload (form fields):
 {
-  "file": <image file>    // required: JPG, PNG or WebP, max 10 MB, at least 1080 x 1080
+  "file": <image file>    // required: JPG, PNG or WebP, max 10 MB, at least 800 x 800
 }
 
 Success Response:

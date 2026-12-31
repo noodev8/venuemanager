@@ -25,7 +25,7 @@ module.exports = {
   isDraft: false,
   spots: ['The part to keep in view'],
   hasZoom: true,
-  minPhoto: 1080,
+  minPhoto: 800,
   fields: () => [
     { key: 'headline', label: 'Headline', max: 36, value: 'Come and see us' },
     { key: 'detail', label: 'Smaller line', max: 40, value: 'We would love to welcome you' },

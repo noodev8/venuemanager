@@ -17,7 +17,7 @@ Success Response:
     "id": "contact-card", "name": "Contact card", "description": "...",
     "duration": 8.9,                    // seconds
     "restAt": 8.85,                     // moment the preview should wait on, in seconds
-    "minPhoto": 1080,                   // shortest side the photo needs, in pixels
+    "minPhoto": 800,                    // shortest side the photo needs, in pixels
     "maxZoom": 1.8,                     // 1 when the template has no zoom
     "spots": ["The part to keep in view"], // one label per point to mark on the photo
     "fields": [{ "key": "phone", "label": "Phone", "max": 20, "kind": "phone", "value": "01938 ..." }],

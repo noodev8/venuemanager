@@ -24,7 +24,7 @@ const { query } = require('../database');
 const { getBrand } = require('../videos');
 
 // Every template needs at least this; some ask for more (minPhoto)
-const MIN_PHOTO = 1080;
+const MIN_PHOTO = 800;
 // Kept larger than a website image, because close-ups need the detail
 const MAX_PHOTO = 2600;
 // Refuse tiny files that unpack into enormous pictures

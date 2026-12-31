@@ -25,7 +25,7 @@ module.exports = {
   isDraft: false,
   spots: ['The part to keep in view'],
   hasZoom: true,
-  minPhoto: 1080,
+  minPhoto: 800,
   fields: (venue, brand) => [
     { key: 'strapline', label: 'Top line', max: 40, value: brand.strapline },
     { key: 'phone', label: 'Phone', max: 20, kind: 'phone', value: venue.phone },
