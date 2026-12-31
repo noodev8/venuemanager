@@ -246,6 +246,13 @@ function VideosPageContent() {
   const allowances = { video: data.allowance, image: data.imageAllowance };
   const resetDay = formatDay(data.allowance.resetsAt);
   const isPhotoTooSmall = photo !== null && Math.min(photo.width, photo.height) < template.minPhoto;
+  const tooSmall = photo
+    ? `${template.name} needs a larger picture, at least ${template.minPhoto} x ${template.minPhoto}. Yours is ${photo.width} x ${photo.height}.`
+    : '';
+  // Any style will do at first, so ask for the least that one of them takes
+  const smallestPhoto = Math.min(...data.templates.map((t) => t.minPhoto));
+  // Positioning is step 3, once there is a picture to position
+  const step = photo ? 4 : 3;
   const isUpdating = previewedKey !== requestKey;
   // The preview on screen can briefly belong to the template chosen before
   const shown = data.templates.find((t) => t.id === preview.templateId) ?? template;
@@ -259,7 +266,7 @@ function VideosPageContent() {
     : !photo
       ? 'Add a picture to make your video or image.'
       : isPhotoTooSmall
-        ? `${template.name} needs a larger picture, at least ${template.minPhoto} x ${template.minPhoto}. Yours is ${photo.width} x ${photo.height}.`
+        ? tooSmall
         : !isUpdating && problem
           ? problem.message
           : '';
@@ -286,7 +293,74 @@ function VideosPageContent() {
         <div className="space-y-4 md:space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>1. Choose a style</CardTitle>
+              <CardTitle>1. Add your picture</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                JPG, PNG or WebP, up to 10MB and at least {smallestPhoto} x {smallestPhoto}.
+              </p>
+            </CardHeader>
+            <CardContent>
+              <input
+                ref={uploadInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  handleFile(e.target.files?.[0]);
+                  // Let the same file be picked again
+                  e.target.value = '';
+                }}
+                className="hidden"
+                aria-label="Add a picture"
+                disabled={isUploading}
+              />
+              {/* Files can be dropped anywhere in here, with or without a picture already */}
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  handleFile(e.dataTransfer.files[0]);
+                }}
+                className={cn(
+                  'flex items-center gap-4 rounded-lg border-2 border-dashed p-3',
+                  !photo && 'min-h-40 flex-col justify-center',
+                  isDragging && 'border-primary bg-muted/50'
+                )}
+              >
+                {photo ? (
+                  <div
+                    role="img"
+                    aria-label="Your current picture"
+                    className="size-24 shrink-0 rounded-md border bg-muted bg-cover bg-center sm:size-28"
+                    style={{ backgroundImage: `url(${videoFileUrl(photo.url)})` }}
+                  />
+                ) : (
+                  <ImagePlus className="h-8 w-8 text-muted-foreground" />
+                )}
+                <div className={cn('min-w-0 space-y-2', !photo && 'text-center')}>
+                  <Button
+                    type="button"
+                    className="h-11"
+                    onClick={() => uploadInputRef.current?.click()}
+                    disabled={isUploading}
+                  >
+                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+                    {isUploading ? 'Uploading...' : photo ? 'Change picture' : 'Choose a picture'}
+                  </Button>
+                  <p className="text-sm text-muted-foreground">
+                    {photo ? 'The new one replaces this one.' : 'Or drop one here.'}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>2. Choose a style</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-3 gap-2 sm:gap-4" role="radiogroup" aria-label="Video style">
@@ -312,88 +386,44 @@ function VideosPageContent() {
                   </button>
                 ))}
               </div>
+              {isPhotoTooSmall && <p className="mt-3 text-sm text-destructive">{tooSmall}</p>}
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>2. Add a picture</CardTitle>
-              <p className="text-sm text-muted-foreground">
-                JPG, PNG or WebP, up to 10MB and at least {template.minPhoto} x {template.minPhoto}. A new
-                picture replaces the last one.
-              </p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <input
-                ref={uploadInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => {
-                  handleFile(e.target.files?.[0]);
-                  // Let the same file be picked again
-                  e.target.value = '';
-                }}
-                className="hidden"
-                aria-label="Add a picture"
-                disabled={isUploading}
-              />
-              {photo && (
+          {photo && (
+            <Card>
+              <CardHeader>
+                <CardTitle>3. Position your picture</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
                 <PhotoSpots
                   photo={photo}
                   labels={template.spots}
                   spots={draft.spots}
                   onChange={(spots) => changeDraft({ spots })}
                 />
-              )}
-              {photo && template.maxZoom > 1 && (
-                <div className="space-y-2">
-                  <Label htmlFor="video-zoom">Zoom</Label>
-                  <input
-                    id="video-zoom"
-                    type="range"
-                    min={1}
-                    max={template.maxZoom}
-                    step={0.05}
-                    value={draft.zoom}
-                    onChange={(e) => changeDraft({ zoom: Number(e.target.value) })}
-                    className="h-10 w-full accent-primary"
-                  />
-                </div>
-              )}
-              {/* A large target when empty, a slim one once there is a picture. Files can be dropped on either */}
-              <button
-                type="button"
-                onClick={() => uploadInputRef.current?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setIsDragging(false);
-                  handleFile(e.dataTransfer.files[0]);
-                }}
-                disabled={isUploading}
-                className={cn(
-                  'flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/50',
-                  photo ? 'h-12' : 'h-40 flex-col',
-                  isDragging && 'border-primary bg-muted/50'
+                {template.maxZoom > 1 && (
+                  <div className="space-y-2">
+                    <Label htmlFor="video-zoom">Zoom</Label>
+                    <input
+                      id="video-zoom"
+                      type="range"
+                      min={1}
+                      max={template.maxZoom}
+                      step={0.05}
+                      value={draft.zoom}
+                      onChange={(e) => changeDraft({ zoom: Number(e.target.value) })}
+                      className="h-10 w-full accent-primary"
+                    />
+                  </div>
                 )}
-              >
-                {isUploading ? (
-                  <Loader2 className={cn('animate-spin', photo ? 'h-4 w-4' : 'h-8 w-8')} />
-                ) : (
-                  <ImagePlus className={photo ? 'h-4 w-4' : 'h-8 w-8'} />
-                )}
-                {isUploading ? 'Uploading...' : photo ? 'Replace picture' : 'Choose a picture, or drop one here'}
-              </button>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader>
-              <CardTitle>3. Add your words</CardTitle>
+              <CardTitle>{step}. Add your words</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {template.fields.map((field) => {
@@ -429,7 +459,7 @@ function VideosPageContent() {
 
           <Card>
             <CardHeader>
-              <CardTitle>4. Make it yours</CardTitle>
+              <CardTitle>{step + 1}. Make it yours</CardTitle>
             </CardHeader>
             <CardContent>
               <VideoOptions
@@ -445,7 +475,7 @@ function VideosPageContent() {
         <div>
           <Card className="lg:sticky lg:top-4">
             <CardHeader>
-              <CardTitle>5. Check and create</CardTitle>
+              <CardTitle>{step + 2}. Check and create</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <VideoPreview
