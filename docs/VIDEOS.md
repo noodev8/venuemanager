@@ -40,6 +40,9 @@ or Create image, and download the MP4 or JPG when it's ready. Switched on per ve
 
 Without the first two, the feature reports that it isn't set up and nothing else changes.
 
+On the PC, `VIDEO_ROOT` is `video-files` at the top of this repo (use the full path). It is gitignored, so
+GitHub has no copy of the music in it.
+
 ## Adding things
 
 - **Venue**: an entry in `brands.js`, with 2 or 3 colour sets taken from the venue's website and logo, and a

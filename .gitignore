@@ -67,3 +67,6 @@ android/key.jks
 .env.production
 .env.development
 
+
+# Videos on the PC: music and finished videos (docs/VIDEOS.md)
+/video-files/
