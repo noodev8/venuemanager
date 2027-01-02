@@ -22,7 +22,7 @@ const SITES = {
   // The Nags Head Inn. Its map is embedded, with no directions link to tap.
   1: {
     address: 'https://www.nagsheadgarthmyl.co.uk',
-    pages: ['home', 'menus', 'restaurant', 'accommodation', 'events', 'gallery', 'explore', 'contact'],
+    pages: ['home', 'menus', 'specials', 'restaurant', 'accommodation', 'events', 'gallery', 'explore', 'contact'],
     taps: ['book', 'call', 'email', 'facebook', 'instagram'],
   },
   // The Inglenook. No online booking.
