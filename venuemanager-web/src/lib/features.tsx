@@ -25,6 +25,12 @@ export const FEATURES = [
 
 export type Feature = (typeof FEATURES)[number];
 
+// Show a NEW badge in the menu and on the dashboard, for every venue that has them.
+// Added January 2027. To remove the badges, empty this list.
+const NEW_FEATURES: Feature[] = ['specials', 'videos'];
+
+export const isNewFeature = (feature?: Feature) => !!feature && NEW_FEATURES.includes(feature);
+
 interface FeaturesContextType {
   isLoading: boolean;
   has: (feature: Feature) => boolean;

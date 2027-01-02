@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { confirmLeave } from '@/lib/unsaved-changes';
 import { useAuth } from '@/lib/auth-context';
-import { useFeatures, Feature } from '@/lib/features';
+import { useFeatures, isNewFeature, Feature } from '@/lib/features';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -29,6 +29,7 @@ import {
   Clapperboard,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { NewBadge } from '@/components/admin/new-badge';
 
 const menuItems: { title: string; url: string; icon: typeof LayoutDashboard; feature?: Feature }[] = [
   {
@@ -113,6 +114,7 @@ export function AppSidebar() {
                     >
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
+                      {isNewFeature(item.feature) && <NewBadge className="ml-auto" />}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

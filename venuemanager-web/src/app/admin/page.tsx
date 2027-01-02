@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
-import { useFeatures, Feature } from '@/lib/features';
+import { useFeatures, isNewFeature, Feature } from '@/lib/features';
+import { NewBadge } from '@/components/admin/new-badge';
 import { getVenue, getMenus, getGallery, Venue, Menu, GalleryImage } from '@/lib/api';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
@@ -131,7 +132,10 @@ export default function DashboardPage() {
                   <link.icon className="h-5 w-5 text-white" />
                 </div>
                 <div className="flex-1">
-                  <CardTitle className="text-lg">{link.title}</CardTitle>
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    {link.title}
+                    {isNewFeature(link.feature) && <NewBadge />}
+                  </CardTitle>
                   <CardDescription>{link.description}</CardDescription>
                 </div>
                 <ArrowRight className="h-5 w-5 text-muted-foreground" />
